@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-02
+
 ### 新增
 
 - **多链配置**：`config/web3.json` 改为 `defaultChain` + `network.<chain>.local|testnet|mainnet`。

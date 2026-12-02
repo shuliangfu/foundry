@@ -281,15 +281,11 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Changelog
 
-**v1.8.5** (2026-03-14)
+**v1.10.0** (2026-12-02)
 
-- **Fixed**: Cache TTL logic, run script path validation, ConfigManager Windows root, verify chain
-  reuse, deploy saveContract single read, loadEnv key/length validation.
-- **Changed**: time utils `catch (error: unknown)`, NetworkConfig optional `chain`.
-
-See [CHANGELOG.md](./docs/en-US/CHANGELOG.md) for full history.
-
-- **i18n**: `scriptFailedExit`, `commandFailed` keys.
+- **Added**: Multi-chain config (`defaultChain` plus `network.<chain>.local|testnet|mainnet`), CLI
+  `--chain` (falls back to `defaultChain`), and ABI output under `build/abi/<chain>/<network>/`. The
+  previous `{ chain, network.local|testnet|mainnet }` format is still accepted.
 
 Full history: [docs/en-US/CHANGELOG.md](./docs/en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./docs/zh-CN/CHANGELOG.md)

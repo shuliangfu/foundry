@@ -1024,13 +1024,11 @@ await advanceTime(365); // 推进 1 年
 
 ## 变更日志
 
-**v1.8.5**（2026-03-14）
+**v1.10.0**（2026-12-02）
 
-- **修复**：缓存 TTL、run 路径校验、ConfigManager Windows 根目录、verify 复用 chain、deploy
-  单次读取、loadEnv key/行长度校验。
-- **变更**：time 工具 catch 类型、NetworkConfig 可选 `chain`。
-
-完整版本历史见 [CHANGELOG.md](./CHANGELOG.md)。
+- **新增**：多链配置（`defaultChain` + `network.<chain>.local|testnet|mainnet`）、命令 `--chain`
+  （不传则使用 `defaultChain`），ABI 输出到 `build/abi/<chain>/<network>/`。仍兼容旧格式
+  `{ chain, network.local|testnet|mainnet }`。
 
 完整历史：[docs/en-US/CHANGELOG.md](../en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./CHANGELOG.md)
