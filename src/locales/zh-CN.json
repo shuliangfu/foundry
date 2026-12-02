@@ -14,7 +14,7 @@
       "confirmationsDesc": "等待的区块确认数（默认: local 网络为 0，其他网络为 2）",
       "verifyCommandDesc": "验证智能合约",
       "contractOptionVerifyDesc": "合约名称（可多个，例如: -c Contract1 Contract2）",
-      "addressOptionDesc": "合约地址（可选，如果不提供则从 build/abi/{network}/{contract}.json 读取）",
+      "addressOptionDesc": "合约地址（可选，如果不提供则从 build/abi/{chain}/{network}/{contract}.json 读取）",
       "rpcUrlOptionDesc": "RPC URL（可选，如果不提供则从配置中读取）",
       "chainIdOptionDesc": "链 ID（可选，如果不提供则从配置中读取）",
       "runCommandDesc": "执行 TypeScript 脚本",
@@ -33,7 +33,9 @@
       "initFailed": "初始化失败",
       "appName": "Foundry CLI",
       "versionLabel": "版本:",
-      "versionBannerSub": "用于创建项目、编译、测试、部署、验证智能合约"
+      "versionBannerSub": "用于创建项目、编译、测试、部署、验证智能合约",
+      "chainOptionDesc": "链名称（如 bsc、eth）。不指定时使用 config/web3.json 中的 defaultChain",
+      "chainRequired": "必须指定链：请传入 --chain 或在 config/web3.json 中设置 defaultChain"
     },
     "common": {
       "confirmPrompt": "请输入 'yes' 或 'y' 确认："
@@ -156,7 +158,7 @@
       "contractNameMatched": "ℹ️  合约名称已自动匹配为: {name}",
       "verifyingContractN": "[{current}/{total}] 验证合约: {name}",
       "verifyFailedMsg": "❌ 合约 {name} 验证失败: {msg}",
-      "verifyReadAddressFailed": "❌ 合约 {name} 无法读取地址，请使用 --address 指定或确保已部署并存在 build/abi/{network}/{name}.json",
+      "verifyReadAddressFailed": "❌ 合约 {name} 无法读取地址，请使用 --address 指定或确保已部署并存在 build/abi/{chain}/{network}/{name}.json",
       "commandFailed": "❌ 验证失败",
       "sectionSuccess": "✅ 合约验证成功！"
     },
@@ -415,7 +417,7 @@
       "readmeIntro": "基于 Foundry 的智能合约开发项目。",
       "readmeStructure": "项目结构",
       "readmeSrc": "Solidity 合约源码",
-      "readmeDeploy": "部署脚本",
+      "readmeDeploy": "部署合约",
       "readmeTests": "测试文件",
       "readmeConfig": "配置文件",
       "readmeConfigWeb3": "Web3 网络配置",
@@ -436,7 +438,6 @@
       "readmeRunTest": "运行测试",
       "readmeDenoTest": "使用 Deno 测试",
       "readmeBunTest": "或使用 Bun 测试",
-      "readmeDeploy": "部署合约",
       "readmeUseGlobal": "使用全局命令（推荐）",
       "readmeDeployAll": "部署所有合约到指定网络",
       "readmeDeployContract": "部署指定合约",

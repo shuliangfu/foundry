@@ -32,6 +32,7 @@ import {
 } from "./utils/cli-utils.ts";
 import { loadEnv } from "./utils/env.ts";
 import { logger } from "./utils/logger.ts";
+import { resolveChainName } from "./utils/web3.ts";
 
 loadEnv();
 
@@ -61,6 +62,13 @@ cli
     name: "network",
     alias: "n",
     description: $tr("foundry.cli.networkOptionDesc"),
+    requiresValue: true,
+    type: "string",
+    required: false,
+  })
+  .option({
+    name: "chain",
+    description: $tr("foundry.cli.chainOptionDesc"),
     requiresValue: true,
     type: "string",
     required: false,
@@ -104,6 +112,8 @@ cli
       exit(1);
     }
     setEnv("WEB3_ENV", network);
+    const chain = resolveChainName(options.chain as string | undefined);
+    if (chain) setEnv("WEB3_CHAIN", chain);
     const shouldVerify = options.verify === true;
     if (shouldVerify && !getApiKey(options["api-key"] as string | undefined)) {
       logger.error($tr("foundry.verify.apiKeyRequired"));
@@ -117,6 +127,7 @@ cli
     const { projectRoot, denoJsonPath } = projectConfig;
     const deployScriptPath = getScriptPath("deploy");
     const deployArgs: string[] = ["--network", network];
+    if (chain) deployArgs.push("--chain", chain);
     if (options.force === true) deployArgs.push("--force");
     const contracts = options.contract != null
       ? (Array.isArray(options.contract) ? options.contract : [options.contract as string])
@@ -153,6 +164,13 @@ cli
     name: "network",
     alias: "n",
     description: $tr("foundry.cli.networkOptionDesc"),
+    requiresValue: true,
+    type: "string",
+    required: false,
+  })
+  .option({
+    name: "chain",
+    description: $tr("foundry.cli.chainOptionDesc"),
     requiresValue: true,
     type: "string",
     required: false,
@@ -198,6 +216,8 @@ cli
       exit(1);
     }
     setEnv("WEB3_ENV", network);
+    const chain = resolveChainName(options.chain as string | undefined);
+    if (chain) setEnv("WEB3_CHAIN", chain);
     const contractNames = options.contract != null
       ? (Array.isArray(options.contract) ? options.contract : [options.contract as string])
       : [];
@@ -221,6 +241,7 @@ cli
     const verifyArgs = [
       "--network",
       network,
+      ...(chain ? ["--chain", chain] : []),
       "--contract",
       ...contractNames,
       "--api-key",
@@ -268,6 +289,13 @@ cli
       return true;
     },
   })
+  .option({
+    name: "chain",
+    description: $tr("foundry.cli.chainOptionDesc"),
+    requiresValue: true,
+    type: "string",
+    required: false,
+  })
   .action(async (args, options) => {
     await runRunCli(args, options as RunCliOptions);
   });
@@ -314,6 +342,13 @@ cli
       }
       return true;
     },
+  })
+  .option({
+    name: "chain",
+    description: $tr("foundry.cli.chainOptionDesc"),
+    requiresValue: true,
+    type: "string",
+    required: false,
   })
   .option({
     name: "filter",

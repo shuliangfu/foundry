@@ -96,7 +96,32 @@ interface NetworkConfig {
  * 尝试同步加载 web3 配置
  * 使用缓存机制，避免重复加载
  */
-let web3ConfigCache: NetworkConfig | null = null;
+const web3FileCache = new Map<string, { dir: string; json: Web3JsonFile }>();
+const web3ConfigCacheMap = new Map<string, NetworkConfig>();
+
+/** Raw config/web3.json shape (multi-chain or legacy). */
+interface Web3JsonFile {
+  defaultChain?: string;
+  /** @deprecated Use defaultChain + network.<chain> */
+  chain?: string;
+  network?: Record<string, unknown>;
+}
+
+/**
+ * Options for loadWeb3ConfigSync
+ */
+export interface LoadWeb3ConfigOptions {
+  chain?: string;
+  network?: string;
+}
+
+/**
+ * Clear the in-memory web3.json and network-config caches.
+ */
+export function clearWeb3ConfigCache(): void {
+  web3FileCache.clear();
+  web3ConfigCacheMap.clear();
+}
 
 /**
  * 向上查找配置文件，从指定目录开始向上查找直到找到 config/web3.json
@@ -125,89 +150,227 @@ function findConfigDir(startDir: string): string | null {
   return null;
 }
 
-// 注意：自动预加载已移除，改为在 Web3 构造函数中按需加载
-// 这样可以避免在模块加载时阻塞，特别是在 init 命令执行时
+function loadWeb3File(projectRoot?: string): { dir: string; json: Web3JsonFile } | null {
+  const rootDir = projectRoot || cwd();
+  const cached = web3FileCache.get(rootDir);
+  if (cached) return cached;
 
-/**
- * 同步加载 Web3 配置（JSON 格式）
- *
- * @param projectRoot - 可选的项目根目录，如果不提供则从当前工作目录向上查找
- * @returns 配置对象或 null（如果配置文件不存在）
- */
-export function loadWeb3ConfigSync(projectRoot?: string): NetworkConfig | null {
-  // 如果已缓存，直接返回
-  if (web3ConfigCache !== null) {
-    return web3ConfigCache;
+  const configDir = findConfigDir(rootDir);
+  if (!configDir) return null;
+  const cachedByDir = web3FileCache.get(configDir);
+  if (cachedByDir) {
+    web3FileCache.set(rootDir, cachedByDir);
+    return cachedByDir;
   }
 
+  const jsonConfigPath = join(configDir, "config", "web3.json");
+  if (!existsSync(jsonConfigPath)) return null;
+
   try {
-    // 确定项目根目录
-    const rootDir = projectRoot || cwd();
+    const json = JSON.parse(readTextFileSync(jsonConfigPath)) as Web3JsonFile;
+    const entry = { dir: configDir, json };
+    web3FileCache.set(rootDir, entry);
+    web3FileCache.set(configDir, entry);
+    return entry;
+  } catch {
+    return null;
+  }
+}
 
-    // 查找配置文件所在目录（向上查找）
-    const configDir = findConfigDir(rootDir);
-    if (!configDir) {
-      return null;
-    }
-
-    // 加载 JSON 配置文件（同步）
-    const jsonConfigPath = join(configDir, "config", "web3.json");
-    if (!existsSync(jsonConfigPath)) {
-      return null;
-    }
-
-    const jsonText = readTextFileSync(jsonConfigPath);
-    const jsonConfig = JSON.parse(jsonText);
-
-    // 网络未设置时从环境变量读取，否则使用默认网络常量
-    const web3Env = getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
-
-    // 从配置中获取对应环境的配置
-    // 格式：{ "chain": "bsc", "network": { "local": {...}, "testnet": {...}, "mainnet": {...} } }
-    let config: NetworkConfig | null = null;
-
-    if (jsonConfig.chain && jsonConfig.network) {
-      // chain + network 结构
-      if (jsonConfig.network[web3Env]) {
-        config = jsonConfig.network[web3Env];
-      } else if (jsonConfig.network.local) {
-        // 默认使用 local
-        config = jsonConfig.network.local;
+function isMultiChainFormat(network: Record<string, unknown> | undefined): boolean {
+  if (!network) return false;
+  for (const value of Object.values(network)) {
+    if (!value || typeof value !== "object") continue;
+    const nested = value as Record<string, unknown>;
+    for (const env of ["local", "testnet", "mainnet"]) {
+      const envCfg = nested[env];
+      if (envCfg && typeof envCfg === "object" && envCfg !== null && "chainId" in envCfg) {
+        return true;
       }
-    } else {
+    }
+  }
+  return false;
+}
+
+function normalizePrivateKey(privateKey: string): string {
+  const trimmed = privateKey.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.startsWith("0x") || trimmed.startsWith("0X") ? trimmed : addHexPrefix(trimmed);
+}
+
+function normalizeNetworkConfig(config: Record<string, unknown>, chain: string): NetworkConfig {
+  const accounts = Array.isArray(config.accounts) ? config.accounts : [];
+  return {
+    chainId: Number(config.chainId),
+    rpcUrl: typeof config.rpcUrl === "string" ? config.rpcUrl.trim() : "",
+    wssUrl: typeof config.wssUrl === "string" ? config.wssUrl.trim() : "",
+    chain,
+    accounts: accounts.map((account: { address?: string; privateKey?: string }) => ({
+      address: typeof account.address === "string" ? account.address.trim() : "",
+      privateKey: typeof account.privateKey === "string"
+        ? normalizePrivateKey(account.privateKey)
+        : "",
+    })),
+  };
+}
+
+/**
+ * Read defaultChain (or legacy chain) from config/web3.json
+ */
+export function getDefaultChain(projectRoot?: string): string | null {
+  const file = loadWeb3File(projectRoot);
+  if (!file) return null;
+  if (typeof file.json.defaultChain === "string" && file.json.defaultChain.trim() !== "") {
+    return file.json.defaultChain.trim();
+  }
+  if (typeof file.json.chain === "string" && file.json.chain.trim() !== "") {
+    return file.json.chain.trim();
+  }
+  return null;
+}
+
+/**
+ * Resolve the chain name: CLI option, then WEB3_CHAIN, then defaultChain / legacy chain.
+ */
+export function resolveChainName(chainFromOption?: string, projectRoot?: string): string | null {
+  if (chainFromOption && chainFromOption.trim() !== "") {
+    return chainFromOption.trim();
+  }
+  const fromEnv = getEnv("WEB3_CHAIN");
+  if (fromEnv && fromEnv.trim() !== "") {
+    return fromEnv.trim();
+  }
+  return getDefaultChain(projectRoot);
+}
+
+function availableEnvs(networkNode: Record<string, unknown> | undefined): string[] {
+  return networkNode ? Object.keys(networkNode) : [];
+}
+
+export function loadWeb3ConfigSync(
+  projectRoot?: string,
+  options?: LoadWeb3ConfigOptions,
+): NetworkConfig | null {
+  try {
+    const file = loadWeb3File(projectRoot);
+    if (!file) return null;
+
+    const { dir: configDir, json: jsonConfig } = file;
+    if (!jsonConfig.network || typeof jsonConfig.network !== "object") {
       throw new ConfigurationError(
-        `配置文件格式无效：config/web3.json 必须包含 "chain" 和 "network" 字段`,
+        `配置文件格式无效：config/web3.json 必须包含 "network" 字段`,
         {
-          configPath: jsonConfigPath,
           projectRoot: configDir,
-          web3Env,
-          hasChain: !!jsonConfig.chain,
           hasNetwork: !!jsonConfig.network,
+          hasDefaultChain: !!jsonConfig.defaultChain,
+          hasChain: !!jsonConfig.chain,
         },
       );
     }
 
-    if (config) {
-      web3ConfigCache = { ...config, chain: jsonConfig.chain };
-      return web3ConfigCache;
+    const networkMap = jsonConfig.network as Record<string, unknown>;
+    const multi = isMultiChainFormat(networkMap);
+    const web3Env = options?.network || getEnv("WEB3_ENV") || DEFAULT_NETWORK;
+    const requestedChain = options?.chain || getEnv("WEB3_CHAIN") || undefined;
+    const trimmedRequested = requestedChain && requestedChain.trim() !== ""
+      ? requestedChain.trim()
+      : undefined;
+    const defaultChain = getDefaultChain(projectRoot);
+    const chain = trimmedRequested || defaultChain || undefined;
+    const cacheKey = `${configDir}::${chain ?? ""}::${web3Env}::${multi ? "multi" : "legacy"}`;
+    const cached = web3ConfigCacheMap.get(cacheKey);
+    if (cached) return cached;
+
+    let selected: Record<string, unknown> | null = null;
+    let resolvedChain: string | undefined = chain;
+
+    if (multi) {
+      if (!resolvedChain) {
+        throw new ConfigurationError(
+          `未指定链：请传入 --chain 或在 config/web3.json 中设置 defaultChain`,
+          {
+            projectRoot: configDir,
+            web3Env,
+            availableChains: Object.keys(networkMap),
+          },
+        );
+      }
+      const chainNetworks = networkMap[resolvedChain];
+      if (!chainNetworks || typeof chainNetworks !== "object") {
+        throw new ConfigurationError(
+          `未找到链配置：chain=${resolvedChain} 在 config/web3.json 的 network 中不存在`,
+          {
+            projectRoot: configDir,
+            chain: resolvedChain,
+            web3Env,
+            availableChains: Object.keys(networkMap),
+          },
+        );
+      }
+      const envs = chainNetworks as Record<string, unknown>;
+      if (envs[web3Env] && typeof envs[web3Env] === "object") {
+        selected = envs[web3Env] as Record<string, unknown>;
+      } else if (envs.local && typeof envs.local === "object") {
+        selected = envs.local as Record<string, unknown>;
+      }
+    } else {
+      if (!jsonConfig.chain && !resolvedChain) {
+        throw new ConfigurationError(
+          `配置文件格式无效：config/web3.json 必须包含 "defaultChain"（或旧字段 "chain"）和 "network" 字段`,
+          {
+            projectRoot: configDir,
+            web3Env,
+            hasChain: !!jsonConfig.chain,
+            hasDefaultChain: !!jsonConfig.defaultChain,
+            hasNetwork: !!jsonConfig.network,
+          },
+        );
+      }
+      resolvedChain = resolvedChain ||
+        (typeof jsonConfig.chain === "string" ? jsonConfig.chain.trim() : undefined);
+      if (
+        trimmedRequested &&
+        typeof jsonConfig.chain === "string" &&
+        trimmedRequested !== jsonConfig.chain.trim()
+      ) {
+        throw new ConfigurationError(
+          `未找到链配置：chain=${trimmedRequested} 与配置中的 chain=${jsonConfig.chain} 不匹配`,
+          {
+            projectRoot: configDir,
+            chain: trimmedRequested,
+            configuredChain: jsonConfig.chain,
+            web3Env,
+          },
+        );
+      }
+      if (networkMap[web3Env] && typeof networkMap[web3Env] === "object") {
+        selected = networkMap[web3Env] as Record<string, unknown>;
+      } else if (networkMap.local && typeof networkMap.local === "object") {
+        selected = networkMap.local as Record<string, unknown>;
+      }
     }
 
-    // 如果配置格式正确但没有找到对应环境的配置
-    throw new ConfigurationError(
-      `未找到网络配置：环境变量 WEB3_ENV=${web3Env} 对应的配置不存在，且没有默认的 local 配置`,
-      {
-        configPath: jsonConfigPath,
-        projectRoot: configDir,
-        web3Env,
-        availableNetworks: jsonConfig.network ? Object.keys(jsonConfig.network) : [],
-      },
-    );
+    if (!selected) {
+      throw new ConfigurationError(
+        `未找到网络配置：环境变量 WEB3_ENV=${web3Env} 对应的配置不存在，且没有默认的 local 配置`,
+        {
+          projectRoot: configDir,
+          web3Env,
+          chain: resolvedChain,
+          availableNetworks: multi && resolvedChain && typeof networkMap[resolvedChain] === "object"
+            ? availableEnvs(networkMap[resolvedChain] as Record<string, unknown>)
+            : availableEnvs(networkMap),
+        },
+      );
+    }
+
+    const normalized = normalizeNetworkConfig(selected, resolvedChain || "");
+    web3ConfigCacheMap.set(cacheKey, normalized);
+    return normalized;
   } catch (error) {
-    // 如果是 ConfigurationError，直接抛出
     if (error instanceof ConfigurationError) {
       throw error;
     }
-    // 其他错误（如 JSON 解析错误、文件读取错误等）返回 null
     return null;
   }
 }

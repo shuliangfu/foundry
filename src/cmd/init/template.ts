@@ -352,40 +352,42 @@ export function getVscodeExtensions(): string {
 /** config/web3.json 默认内容 */
 export function getConfigWeb3Json(): string {
   return `{
-  "chain": "bsc",
+  "defaultChain": "bsc",
   "network": {
-    "local": {
-      "chainId": 31337,
-      "rpcUrl": "http://127.0.0.1:8545",
-      "wssUrl": "ws://127.0.0.1:8545",
-      "accounts": [
-        {
-          "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-          "privateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-        }
-      ]
-    },
-    "testnet": {
-      "chainId": 97,
-      "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
-      "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
-      "accounts": [
-        {
-          "address": "your-testnet-address-here",
-          "privateKey": "your-testnet-private-key-here"
-        }
-      ]
-    },
-    "mainnet": {
-      "chainId": 56,
-      "rpcUrl": "https://go.getblock.io/your-api-key",
-      "wssUrl": "wss://go.getblock.io/your-api-key",
-      "accounts": [
-        {
-          "address": "your-mainnet-address-here",
-          "privateKey": "your-mainnet-private-key-here"
-        }
-      ]
+    "bsc": {
+      "local": {
+        "chainId": 31337,
+        "rpcUrl": "http://127.0.0.1:8545",
+        "wssUrl": "ws://127.0.0.1:8545",
+        "accounts": [
+          {
+            "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "privateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+          }
+        ]
+      },
+      "testnet": {
+        "chainId": 97,
+        "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
+        "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
+        "accounts": [
+          {
+            "address": "your-testnet-address-here",
+            "privateKey": "your-testnet-private-key-here"
+          }
+        ]
+      },
+      "mainnet": {
+        "chainId": 56,
+        "rpcUrl": "https://go.getblock.io/your-api-key",
+        "wssUrl": "wss://go.getblock.io/your-api-key",
+        "accounts": [
+          {
+            "address": "your-mainnet-address-here",
+            "privateKey": "your-mainnet-private-key-here"
+          }
+        ]
+      }
     }
   }
 }

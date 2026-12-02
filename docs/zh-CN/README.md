@@ -1,6 +1,7 @@
 # @dreamer/foundry
 
-> 一个 Foundry 智能合约部署和验证工具，支持 Deno、Bun 和 Node.js 22+ 运行时，提供完整的项目初始化和自动化部署能力
+> 一个 Foundry 智能合约部署和验证工具，支持 Deno、Bun 和 Node.js 22+
+> 运行时，提供完整的项目初始化和自动化部署能力
 
 [![JSR](https://jsr.io/badges/@dreamer/foundry)](https://jsr.io/@dreamer/foundry)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](../../LICENSE)
@@ -50,8 +51,11 @@ foundry test --network local
 > - 全局 CLI 本身使用 Deno 运行
 > - 但执行 `foundry deploy`/`verify`/`run`/`test` 时，会**自动检测项目类型**：
 >   - 项目有 `deno.json` → 使用 `deno run`/`deno test` 执行
->   - 项目只有 `package.json` → 使用 `bun run`/`bun test`（Bun）或 `node --import tsx`/`node --test`（Node.js 22+）执行
-> - **Node.js**：全局 CLI 自安装/升级（`foundry setup`/`foundry upgrade`）在 Node 上不支持（Node 没有 `deno install --global` 的等价命令）。请通过 Deno 或 Bun 安装全局 CLI，或使用 `npx` 按需运行 foundry。
+>   - 项目只有 `package.json` → 使用 `bun run`/`bun test`（Bun）或
+>     `node --import tsx`/`node --test`（Node.js 22+）执行
+> - **Node.js**：全局 CLI 自安装/升级（`foundry setup`/`foundry upgrade`）在 Node 上不支持（Node
+>   没有 `deno install --global` 的等价命令）。请通过 Deno 或 Bun 安装全局 CLI，或使用 `npx`
+>   按需运行 foundry。
 
 **卸载全局 CLI**：
 
@@ -96,12 +100,12 @@ import { deploy, verify, Web3 } from "@dreamer/foundry";
 
 ## 🌍 环境兼容性
 
-| 环境       | 版本要求 | 状态                                     |
-| ---------- | -------- | ---------------------------------------- |
-| **Deno**   | 2.9.0+   | ✅ 完全支持                              |
-| **Bun**    | 1.3.0+   | ✅ 支持（通过 @dreamer/runtime-adapter） |
-| **Node.js** | 22.0+   | ✅ 支持（通过 tsx + @dreamer/runtime-adapter） |
-| **服务端** | -        | ✅ 支持（Deno/Bun/Node 运行时）          |
+| 环境        | 版本要求 | 状态                                           |
+| ----------- | -------- | ---------------------------------------------- |
+| **Deno**    | 2.9.0+   | ✅ 完全支持                                    |
+| **Bun**     | 1.3.0+   | ✅ 支持（通过 @dreamer/runtime-adapter）       |
+| **Node.js** | 22.0+    | ✅ 支持（通过 tsx + @dreamer/runtime-adapter） |
+| **服务端**  | -        | ✅ 支持（Deno/Bun/Node 运行时）                |
 
 ---
 
@@ -238,21 +242,21 @@ foundry verify --network testnet -c <合约名>
 # 验证多个合约（-c 后接多个合约名，空格分隔）
 foundry verify --network testnet -c <合约名1> <合约名2> --api-key YOUR_API_KEY
 
-# 指定合约地址（仅单合约时有效；不指定则从 build/abi/{network}/{合约名}.json 读）
+# 指定合约地址（仅单合约时有效；不指定则从 build/abi/{chain}/{network}/{合约名}.json 读）
 foundry verify --network testnet -c <合约名> --address 0x... --api-key YOUR_API_KEY
 
 # 指定 RPC 和链 ID（不指定则从 config/web3.json 读）
 foundry verify --network testnet -c <合约名> --rpc-url https://... --chain-id 97 --api-key YOUR_API_KEY
 ```
 
-| 选项         | 简写 | 必填   | 说明                                                                            |
-| ------------ | ---- | ------ | ------------------------------------------------------------------------------- |
-| `--network`  | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取                                            |
-| `--contract` | `-c` | **是** | 合约名称，可写多个（空格分隔），一次验证多份合约                                |
-| `--address`  | `-a` | 否     | 合约地址（仅验证单合约时有效）。不传则从 `build/abi/{network}/{合约名}.json` 读 |
-| `--api-key`  | -    | 否     | 区块浏览器 API Key。不传则用环境变量 `ETH_API_KEY`                              |
-| `--rpc-url`  | -    | 否     | RPC URL。不传则从 `config/web3.json` 读                                         |
-| `--chain-id` | -    | 否     | 链 ID。不传则从配置读                                                           |
+| 选项         | 简写 | 必填   | 说明                                                                                    |
+| ------------ | ---- | ------ | --------------------------------------------------------------------------------------- |
+| `--network`  | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取                                                    |
+| `--contract` | `-c` | **是** | 合约名称，可写多个（空格分隔），一次验证多份合约                                        |
+| `--address`  | `-a` | 否     | 合约地址（仅验证单合约时有效）。不传则从 `build/abi/{chain}/{network}/{合约名}.json` 读 |
+| `--api-key`  | -    | 否     | 区块浏览器 API Key。不传则用环境变量 `ETH_API_KEY`                                      |
+| `--rpc-url`  | -    | 否     | RPC URL。不传则从 `config/web3.json` 读                                                 |
+| `--chain-id` | -    | 否     | 链 ID。不传则从配置读                                                                   |
 
 ---
 
@@ -426,7 +430,7 @@ await advanceTime(7); // 推进 1 周
 
 ### 示例 3：使用配置文件创建 Web3 实例
 
-合约名使用项目中的实际合约名（对应 `build/abi/{network}/<合约名>.json`）。
+合约名使用项目中的实际合约名（对应 `build/abi/{chain}/{network}/<合约名>.json`）。
 
 ```typescript
 import { createWeb3 } from "@dreamer/foundry/utils";
@@ -934,40 +938,42 @@ await advanceTime(365); // 推进 1 年
 
 ```json
 {
-  "chain": "bsc",
+  "defaultChain": "bsc",
   "network": {
-    "local": {
-      "chainId": 31337,
-      "rpcUrl": "http://127.0.0.1:8545",
-      "wssUrl": "ws://127.0.0.1:8545",
-      "accounts": [
-        {
-          "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-          "privateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-        }
-      ]
-    },
-    "testnet": {
-      "chainId": 97,
-      "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
-      "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
-      "accounts": [
-        {
-          "address": "your-testnet-address-here",
-          "privateKey": "your-testnet-private-key-here"
-        }
-      ]
-    },
-    "mainnet": {
-      "chainId": 56,
-      "rpcUrl": "https://go.getblock.io/your-api-key",
-      "wssUrl": "wss://go.getblock.io/your-api-key",
-      "accounts": [
-        {
-          "address": "your-mainnet-address-here",
-          "privateKey": "your-mainnet-private-key-here"
-        }
-      ]
+    "bsc": {
+      "local": {
+        "chainId": 31337,
+        "rpcUrl": "http://127.0.0.1:8545",
+        "wssUrl": "ws://127.0.0.1:8545",
+        "accounts": [
+          {
+            "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "privateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+          }
+        ]
+      },
+      "testnet": {
+        "chainId": 97,
+        "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
+        "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
+        "accounts": [
+          {
+            "address": "your-testnet-address-here",
+            "privateKey": "your-testnet-private-key-here"
+          }
+        ]
+      },
+      "mainnet": {
+        "chainId": 56,
+        "rpcUrl": "https://go.getblock.io/your-api-key",
+        "wssUrl": "wss://go.getblock.io/your-api-key",
+        "accounts": [
+          {
+            "address": "your-mainnet-address-here",
+            "privateKey": "your-mainnet-private-key-here"
+          }
+        ]
+      }
     }
   }
 }
@@ -975,10 +981,11 @@ await advanceTime(365); // 推进 1 年
 
 **字段说明**：
 
-- `chain`: 链标识符，支持的链见上方 [支持的区块链网络](#-支持的区块链网络) 列表
+- `defaultChain`: 默认链标识符。命令不传 `--chain` 时使用该值。支持在 `network` 下配置多条链（如
+  `bsc`、`eth`）
   - 支持的标识符：`bsc`, `eth`, `polygon`, `arbitrum`, `base`, `optimism`, `avalanche`, `linea`,
     `scroll`, `mantle`, `blast`
-- `network`: 网络配置对象，key 为网络名称（local, testnet, mainnet）
+- `network`: 按链分组的配置对象。`network.<chain>` 下再按环境（local, testnet, mainnet）配置
   - `chainId`: 链 ID（如 BSC Testnet: 97, BSC Mainnet: 56, Ethereum Mainnet: 1）
   - `rpcUrl`: RPC 节点 URL（HTTP）
   - `wssUrl`: WebSocket RPC URL（可选）
@@ -987,6 +994,7 @@ await advanceTime(365); // 推进 1 年
 **环境变量**：
 
 - `WEB3_ENV`: 指定使用的网络环境（local, testnet, mainnet），默认为 "local"
+- `WEB3_CHAIN`: 指定使用的链（如 bsc）。不设置时使用 `defaultChain` 或 `--chain`
 
 **常用链 ID 参考**：
 

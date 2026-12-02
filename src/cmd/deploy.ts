@@ -30,10 +30,10 @@ import {
   loadNetworkConfig as loadNetworkConfigUtil,
 } from "../utils/cli-utils.ts";
 import type { ContractInfo, DeployOptions, NetworkConfig } from "../utils/deploy-utils.ts";
-import { forgeDeploy, loadContract } from "../utils/deploy-utils.ts";
+import { forgeDeploy, getAbiDir, loadContract } from "../utils/deploy-utils.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
-import { createWeb3, type Web3, type Web3Options } from "../utils/web3.ts";
+import { createWeb3, resolveChainName, type Web3, type Web3Options } from "../utils/web3.ts";
 import { confirm } from "./common.ts";
 
 /**
@@ -42,6 +42,7 @@ import { confirm } from "./common.ts";
  */
 export interface Deployer {
   network: string;
+  chain?: string;
   accounts: string[];
   deploy: (
     contractName: string,
@@ -61,6 +62,8 @@ export interface DeployScriptOptions {
   scriptDir?: string;
   /** 网络名称 */
   network: string;
+  /** 链名称（如 bsc），默认取 config defaultChain */
+  chain?: string;
   /** 网络配置 */
   config: NetworkConfig;
   /** 是否强制部署 */
@@ -118,6 +121,7 @@ async function scanDeployScripts(scriptDir: string): Promise<string[]> {
  */
 export function createDeployerFromEnv(): Deployer {
   const network = getEnv("WEB3_ENV") || "local";
+  const chain = getEnv("WEB3_CHAIN") || undefined;
   const rpcUrl = getEnv("RPC_URL");
   const privateKey = getEnv("PRIVATE_KEY");
   const address = getEnv("ADDRESS");
@@ -132,7 +136,7 @@ export function createDeployerFromEnv(): Deployer {
   const force = getEnv("FOUNDRY_DEPLOY_FORCE") === "1";
   const confirmationsStr = getEnv("FOUNDRY_CONFIRMATIONS");
   const confirmations = confirmationsStr ? parseInt(confirmationsStr, 10) : undefined;
-  return createDeployer(network, config, force, confirmations);
+  return createDeployer(network, config, force, confirmations, chain);
 }
 
 export function createDeployer(
@@ -140,9 +144,13 @@ export function createDeployer(
   config: NetworkConfig,
   force: boolean = false,
   confirmations?: number,
+  chain?: string,
 ): Deployer {
+  const resolvedChain = chain || getEnv("WEB3_CHAIN") || undefined;
+  if (resolvedChain) setEnv("WEB3_CHAIN", resolvedChain);
   return {
     network,
+    chain: resolvedChain,
     /** 当前网络的账户地址列表，accounts[0] 为部署者地址（对应 config.address） */
     accounts: [config.address],
     logger,
@@ -156,7 +164,7 @@ export function createDeployer(
         ...options,
         force: options?.force ?? force,
         // 如果没有提供 abiDir，根据网络名称构建 abiDir
-        abiDir: options?.abiDir || join(cwd(), "build", "abi", network),
+        abiDir: options?.abiDir || getAbiDir(resolvedChain, network),
         // 使用传入的 confirmations，如果没有则使用 createDeployer 的默认值
         confirmations: options?.confirmations ?? confirmations,
       };
@@ -266,6 +274,7 @@ export async function deploy(options: DeployScriptOptions): Promise<void> {
     options.config,
     options.force || false,
     options.confirmations,
+    options.chain,
   );
 
   // 查找项目根目录（包含 deno.json 或 package.json 的目录）
@@ -400,6 +409,7 @@ function parseContractNamesFromArgv(argv: string[]): string[] {
 /** deploy 命令的选项（供 cli.ts 传入） */
 export interface DeployCliOptions {
   network?: string;
+  chain?: string;
   contract?: string | string[];
   force?: boolean;
   verify?: boolean;
@@ -420,6 +430,8 @@ export async function runDeployCli(options: DeployCliOptions, argv: string[]): P
     exit(1);
   }
   setEnv("WEB3_ENV", network);
+  const chain = resolveChainName(options.chain);
+  if (chain) setEnv("WEB3_CHAIN", chain);
 
   if (!options.network && network !== "local") {
     logger.info($tr("foundry.deploy.networkFromEnv", { network }));
@@ -501,6 +513,7 @@ export async function runDeployCli(options: DeployCliOptions, argv: string[]): P
     await deploy({
       scriptDir,
       network,
+      chain: chain ?? undefined,
       config,
       force,
       contracts,

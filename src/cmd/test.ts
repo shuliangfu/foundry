@@ -15,12 +15,14 @@ import {
 import { DEFAULT_NETWORK } from "../constants/index.ts";
 import { $tr } from "../i18n.ts";
 import { getNetworkName, getProjectConfig } from "../utils/cli-utils.ts";
+import { resolveChainName } from "../utils/web3.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
 
 /** test 命令的选项 */
 export interface TestCliOptions {
   network?: string;
+  chain?: string;
   filter?: string;
   coverage?: boolean;
   concurrency?: number;
@@ -48,6 +50,8 @@ export async function runTestCli(args: string[], options: TestCliOptions): Promi
   const network = getNetworkName(options.network, false);
   const finalNetwork = network ?? getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
   setEnv("WEB3_ENV", finalNetwork);
+  const chain = resolveChainName(options.chain);
+  if (chain) setEnv("WEB3_CHAIN", chain);
 
   // 构建测试启动参数（按运行时差异：deno/bun 用 test 子命令，node 用 --import tsx --test）
   const testArgs: string[] = [];
@@ -80,6 +84,7 @@ export async function runTestCli(args: string[], options: TestCliOptions): Promi
 
   const envVars: Record<string, string> = { ...(getEnvAll() ?? {}) };
   envVars.WEB3_ENV = finalNetwork;
+  if (chain) envVars.WEB3_CHAIN = chain;
 
   try {
     const cmd = createCommand(runtime, {

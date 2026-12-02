@@ -20,7 +20,6 @@
 
 import {
   createCommand,
-  cwd,
   existsSync,
   exit,
   join,
@@ -41,7 +40,8 @@ import {
 import { loadContract } from "../utils/deploy-utils.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
-import { loadWeb3ConfigSync } from "../utils/web3.ts";
+import { loadWeb3ConfigSync, resolveChainName } from "../utils/web3.ts";
+import { resolveAbiDir } from "../utils/abi-path.ts";
 
 /**
  * 单网络配置：apiUrl 用于合约验证，explorerUrl 用于浏览器链接
@@ -469,8 +469,12 @@ export async function verify(options: VerifyOptions): Promise<void> {
  * @param network 网络名称
  * @returns 实际的文件名（保持原始大小写），如果不存在则返回 null
  */
-export function findContractFileName(contractName: string, network: string): string | null {
-  const abiDir = join(cwd(), "build", "abi", network);
+export function findContractFileName(
+  contractName: string,
+  network: string,
+  chain?: string,
+): string | null {
+  const abiDir = resolveAbiDir(chain, network);
 
   if (!existsSync(abiDir)) {
     return null;
@@ -522,7 +526,7 @@ async function encodeConstructorArgs(
     return null;
   }
 
-  const abiPath = join(cwd(), "build", "abi", network, actualFileName);
+  const abiPath = join(resolveAbiDir(undefined, network), actualFileName);
 
   try {
     const abiData = JSON.parse(readTextFileSync(abiPath));
@@ -653,6 +657,7 @@ function parseContractNamesFromArgv(argv: string[]): string[] {
 /** verify 命令的选项（供 cli.ts 传入） */
 export interface VerifyCliOptions {
   network?: string;
+  chain?: string;
   contract?: string | string[];
   address?: string;
   "rpc-url"?: string;
@@ -676,6 +681,8 @@ export async function runVerifyCli(
     exit(1);
   }
   setEnv("WEB3_ENV", network);
+  const chain = resolveChainName(options.chain);
+  if (chain) setEnv("WEB3_CHAIN", chain);
 
   if (!options.network && network !== "local") {
     logger.info($tr("foundry.deploy.networkFromEnv", { network }));

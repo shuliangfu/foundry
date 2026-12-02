@@ -4,7 +4,7 @@
  */
 
 import { cwd, existsSync, join, platform } from "@dreamer/runtime-adapter";
-import { loadWeb3ConfigSync } from "../utils/web3.ts";
+import { clearWeb3ConfigCache, loadWeb3ConfigSync } from "../utils/web3.ts";
 import { loadEnv } from "../utils/env.ts";
 import { ConfigurationError } from "../errors/index.ts";
 
@@ -70,29 +70,23 @@ export class ConfigManager {
    * @param _chain 链名称（可选，保留用于未来扩展）
    * @returns 网络配置
    */
-  getWeb3Config(_network?: string, _chain?: string): Web3NetworkConfig {
+  getWeb3Config(network?: string, chain?: string): Web3NetworkConfig {
     if (!this.projectRoot) {
       throw new ConfigurationError(
         "配置管理器未初始化，请先调用 initialize()",
-        { network: _network, chain: _chain },
+        { network, chain },
       );
     }
 
-    // 懒加载 Web3 配置（使用现有的 loadWeb3ConfigSync）
-    if (!this.web3Config) {
-      const config = loadWeb3ConfigSync(this.projectRoot);
-      if (!config) {
-        throw new ConfigurationError(
-          `无法加载 Web3 配置，请检查 config/web3.json 文件`,
-          { projectRoot: this.projectRoot, network: _network, chain: _chain },
-        );
-      }
-      this.web3Config = config;
+    const config = loadWeb3ConfigSync(this.projectRoot, { network, chain });
+    if (!config) {
+      throw new ConfigurationError(
+        `无法加载 Web3 配置，请检查 config/web3.json 文件`,
+        { projectRoot: this.projectRoot, network, chain },
+      );
     }
-
-    // loadWeb3ConfigSync 根据环境变量返回对应的配置
-    // 此时 this.web3Config 一定不为 null（因为上面已经检查并赋值）
-    return this.web3Config;
+    this.web3Config = config;
+    return config;
   }
 
   /**
@@ -117,6 +111,7 @@ export class ConfigManager {
   clearCache(): void {
     this.web3Config = null;
     this.envConfig = null;
+    clearWeb3ConfigCache();
   }
 
   /**

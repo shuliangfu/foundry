@@ -94,12 +94,12 @@ import { deploy, verify, Web3 } from "@dreamer/foundry";
 
 ## Environment support
 
-| Environment | Version | Status                            |
-| ----------- | ------- | --------------------------------- |
-| **Deno**    | 2.9.0+  | ✅                                |
-| **Bun**     | 1.3.0+  | ✅ (via @dreamer/runtime-adapter) |
+| Environment | Version | Status                                  |
+| ----------- | ------- | --------------------------------------- |
+| **Deno**    | 2.9.0+  | ✅                                      |
+| **Bun**     | 1.3.0+  | ✅ (via @dreamer/runtime-adapter)       |
 | **Node.js** | 22.0+   | ✅ (via tsx + @dreamer/runtime-adapter) |
-| **Server**  | -       | ✅ (Deno/Bun/Node)                |
+| **Server**  | -       | ✅ (Deno/Bun/Node)                      |
 
 ---
 
@@ -138,20 +138,22 @@ Run scripts in `deploy/` in order. Contract names match the script naming (e.g.
 
 ```bash
 foundry deploy --network testnet
+foundry deploy --chain bsc --network testnet
 foundry deploy --network testnet -c <MyToken>
 foundry deploy --network testnet -c <Name1> <Name2> --force
 foundry deploy --network testnet --verify --api-key YOUR_API_KEY
 foundry deploy --network testnet --confirmations 3
 ```
 
-| Option            | Short | Description                                            |
-| ----------------- | ----- | ------------------------------------------------------ |
-| `--network`       | `-n`  | `local` \| `testnet` \| `mainnet` (or from `WEB3_ENV`) |
-| `--contract`      | `-c`  | One or more contract names                             |
-| `--force`         | `-f`  | Force redeploy                                         |
-| `--verify`        | -     | Verify on block explorer after deploy                  |
-| `--api-key`       | -     | Explorer API key (or `ETH_API_KEY`)                    |
-| `--confirmations` | -     | Block confirmations (default: local=0, others=2)       |
+| Option            | Short | Description                                                |
+| ----------------- | ----- | ---------------------------------------------------------- |
+| `--network`       | `-n`  | `local` \| `testnet` \| `mainnet` (or from `WEB3_ENV`)     |
+| `--chain`         | -     | Chain name (default: `defaultChain` in `config/web3.json`) |
+| `--contract`      | `-c`  | One or more contract names                                 |
+| `--force`         | `-f`  | Force redeploy                                             |
+| `--verify`        | -     | Verify on block explorer after deploy                      |
+| `--api-key`       | -     | Explorer API key (or `ETH_API_KEY`)                        |
+| `--confirmations` | -     | Block confirmations (default: local=0, others=2)           |
 
 #### `foundry verify`
 
@@ -166,6 +168,7 @@ foundry verify --network testnet -c <Name> --address 0x... --api-key YOUR_API_KE
 | Option                     | Short | Required | Description                        |
 | -------------------------- | ----- | -------- | ---------------------------------- |
 | `--network`                | `-n`  | No       | From `WEB3_ENV` if omitted         |
+| `--chain`                  | -     | No       | From `defaultChain` if omitted     |
 | `--contract`               | `-c`  | **Yes**  | Contract name(s)                   |
 | `--address`                | `-a`  | No       | Contract address (single contract) |
 | `--api-key`                | -     | No       | Or `ETH_API_KEY`                   |
@@ -266,7 +269,8 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Notes
 
-- Configure `config/web3.json` after `init` (networks and accounts).
+- Configure `config/web3.json` after `init` (`defaultChain`, per-chain networks and accounts).
+- ABI files are written to `build/abi/<chain>/<network>/` (e.g. `build/abi/bsc/testnet/`).
 - Use `.env` for `WEB3_ENV`, `ETH_API_KEY`; never hardcode keys.
 - Deploy scripts live in `deploy/` (not `script/`).
 - Errors use `ConfigurationError`, `NetworkError`, etc.

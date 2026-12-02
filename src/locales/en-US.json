@@ -14,7 +14,7 @@
       "confirmationsDesc": "Block confirmations to wait (default: 0 for local, 2 for others)",
       "verifyCommandDesc": "Verify smart contracts",
       "contractOptionVerifyDesc": "Contract name(s) (e.g. -c Contract1 Contract2)",
-      "addressOptionDesc": "Contract address (optional; else read from build/abi/{network}/{contract}.json)",
+      "addressOptionDesc": "Contract address (optional; else read from build/abi/{chain}/{network}/{contract}.json)",
       "rpcUrlOptionDesc": "RPC URL (optional; else from config)",
       "chainIdOptionDesc": "Chain ID (optional; else from config)",
       "runCommandDesc": "Run TypeScript script",
@@ -33,7 +33,9 @@
       "initFailed": "Init failed",
       "appName": "Foundry CLI",
       "versionLabel": "Version:",
-      "versionBannerSub": "Create, build, test, deploy and verify smart contracts"
+      "versionBannerSub": "Create, build, test, deploy and verify smart contracts",
+      "chainOptionDesc": "Chain name (e.g. bsc, eth). If omitted, use defaultChain from config/web3.json",
+      "chainRequired": "Chain is required: pass --chain or set defaultChain in config/web3.json"
     },
     "common": {
       "confirmPrompt": "Enter 'yes' or 'y' to confirm:"
@@ -156,7 +158,7 @@
       "contractNameMatched": "ℹ️  Contract name matched: {name}",
       "verifyingContractN": "[{current}/{total}] Verifying: {name}",
       "verifyFailedMsg": "❌ Contract {name} verification failed: {msg}",
-      "verifyReadAddressFailed": "❌ Cannot read address for {name}; use --address or ensure build/abi/{network}/{name}.json exists",
+      "verifyReadAddressFailed": "❌ Cannot read address for {name}; use --address or ensure build/abi/{chain}/{network}/{name}.json exists",
       "commandFailed": "❌ Verification failed",
       "sectionSuccess": "✅ Contract verification succeeded!"
     },
@@ -415,7 +417,7 @@
       "readmeIntro": "Smart contract project with Foundry.",
       "readmeStructure": "Project structure",
       "readmeSrc": "Solidity source",
-      "readmeDeploy": "Deploy scripts",
+      "readmeDeploy": "Deploy",
       "readmeTests": "Test files",
       "readmeConfig": "Config",
       "readmeConfigWeb3": "Web3 network config",
@@ -436,7 +438,6 @@
       "readmeRunTest": "Run tests",
       "readmeDenoTest": "Run with Deno",
       "readmeBunTest": "Or with Bun",
-      "readmeDeploy": "Deploy",
       "readmeUseGlobal": "Using global CLI (recommended)",
       "readmeDeployAll": "Deploy all to network",
       "readmeDeployContract": "Deploy specific contract",

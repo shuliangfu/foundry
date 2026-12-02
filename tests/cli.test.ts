@@ -19,6 +19,13 @@ describe("CLI 命令测试", () => {
       }
     });
 
+    it("应该能够解析 --chain 参数", () => {
+      const args = ["deploy", "--chain", "bsc", "--network", "testnet"];
+      const chainIndex = args.indexOf("--chain");
+      expect(chainIndex).toBeGreaterThanOrEqual(0);
+      expect(args[chainIndex + 1]).toBe("bsc");
+    });
+
     it("应该能够解析 -n 短参数", () => {
       const args = ["deploy", "-n", "mainnet"];
       const networkIndex = args.indexOf("-n");

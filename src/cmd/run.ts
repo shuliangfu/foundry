@@ -6,12 +6,14 @@ import { existsSync, exit, getEnv, isAbsolute, resolve, setEnv } from "@dreamer/
 import { DEFAULT_NETWORK } from "../constants/index.ts";
 import { $tr } from "../i18n.ts";
 import { executeCommand, getNetworkName, getProjectConfig } from "../utils/cli-utils.ts";
+import { resolveChainName } from "../utils/web3.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
 
 /** run 命令的选项 */
 export interface RunCliOptions {
   network?: string;
+  chain?: string;
 }
 
 /**
@@ -58,6 +60,8 @@ export async function runRunCli(args: string[], options: RunCliOptions): Promise
   const network = getNetworkName(options.network, false);
   const finalNetwork = network ?? getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
   setEnv("WEB3_ENV", finalNetwork);
+  const chain = resolveChainName(options.chain);
+  if (chain) setEnv("WEB3_CHAIN", chain);
 
   logger.info($tr("foundry.run.networkLabel", { network: finalNetwork }));
   logger.info($tr("foundry.run.runScript", { script: scriptPath }));
@@ -65,6 +69,7 @@ export async function runRunCli(args: string[], options: RunCliOptions): Promise
 
   const scriptArgs = args.slice(1);
   const extraEnv: Record<string, string> = { WEB3_ENV: finalNetwork };
+  if (chain) extraEnv.WEB3_CHAIN = chain;
 
   try {
     const result = await executeCommand(

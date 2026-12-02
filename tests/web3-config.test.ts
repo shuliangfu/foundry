@@ -4,7 +4,12 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it } from "@dreamer/test";
-import { createWeb3, loadWeb3ConfigSync, preloadWeb3Config } from "../src/utils/web3.ts";
+import {
+  clearWeb3ConfigCache,
+  createWeb3,
+  loadWeb3ConfigSync,
+  preloadWeb3Config,
+} from "../src/utils/web3.ts";
 import {
   cwd,
   existsSync,
@@ -77,23 +82,14 @@ describe("Web3 配置加载测试", () => {
     });
 
     it("应该能够根据 WEB3_ENV 环境变量选择配置", () => {
-      // 清除缓存，确保重新加载配置
-      // 注意：loadWeb3ConfigSync 使用模块级缓存，无法直接清除
-      // 这里主要测试函数存在且可调用
-      // 设置环境变量为 testnet
+      clearWeb3ConfigCache();
       setEnv("WEB3_ENV", "testnet");
-
-      // 由于缓存机制，这里可能返回缓存的配置
-      // 实际测试中，需要清除缓存或使用不同的项目根目录
       const config = loadWeb3ConfigSync(testProjectRoot);
       expect(config).not.toBeNull();
-      // 由于缓存，可能返回 local 配置，这是正常的
       if (config) {
-        expect(config.chainId).toBeDefined();
-        expect(config.rpcUrl).toBeDefined();
+        expect(config.chainId).toBe(97);
+        expect(config.rpcUrl).toBe("https://bsc-testnet.example.com");
       }
-
-      // 恢复环境变量
       setEnv("WEB3_ENV", "local");
     });
 

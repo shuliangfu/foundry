@@ -40,26 +40,24 @@ import { DeploymentError } from "../errors/index.ts";
 import type { AbiItem, ContractInfo, DeployOptions, NetworkConfig } from "../types/index.ts";
 import { createLoadingProgressBar } from "./cli-utils.ts";
 import { logger } from "./logger.ts";
+import {
+  extractChainFromAbiDir,
+  extractNetworkFromAbiDir,
+  getAbiDir,
+  resolveAbiDir,
+} from "./abi-path.ts";
 
 /**
  * 重新导出类型，保持向后兼容
  */
 export type { ContractInfo, DeployOptions, NetworkConfig } from "../types/index.ts";
 
-/**
- * 从 abiDir 路径中提取网络名称
- * @param abiDir ABI 输出目录路径（如 "build/abi/testnet"）
- * @returns 网络名称，未能解析时从环境变量或默认值获取
- */
-export function extractNetworkFromAbiDir(abiDir?: string): string {
-  if (!abiDir) return getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
-  const parts = abiDir.split(/[/\\]/);
-  const networkIndex = parts.indexOf("abi");
-  if (networkIndex >= 0 && networkIndex < parts.length - 1) {
-    return parts[networkIndex + 1];
-  }
-  return parts[parts.length - 1] ?? getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
-}
+export {
+  extractChainFromAbiDir,
+  extractNetworkFromAbiDir,
+  getAbiDir,
+  resolveAbiDir,
+} from "./abi-path.ts";
 
 /**
  * 过滤敏感信息（私钥、API Key 等）
@@ -240,7 +238,8 @@ function checkContractExists(
   abiDir?: string,
 ): string | null {
   try {
-    const buildDir = abiDir || join(cwd(), "build", "abi", network);
+    const chain = extractChainFromAbiDir(abiDir) ?? getEnv("WEB3_CHAIN");
+    const buildDir = abiDir || resolveAbiDir(chain, network);
     const abiPath = join(buildDir, `${contractName}.json`);
 
     if (!existsSync(abiPath)) {
@@ -745,7 +744,8 @@ async function saveContract(
   abiDir?: string,
   force?: boolean,
 ): Promise<void> {
-  const buildDir = abiDir || join(cwd(), "build", "abi", network);
+  const chain = extractChainFromAbiDir(abiDir) ?? getEnv("WEB3_CHAIN");
+  const buildDir = abiDir || getAbiDir(chain, network);
   await mkdir(buildDir, { recursive: true });
 
   const outputPath = join(buildDir, `${contractName}.json`);
@@ -804,7 +804,9 @@ async function saveContract(
   writeTextFileSync(outputPath, JSON.stringify(contractData, null, 2));
   logger.info(
     $tr("foundry.utils.deploySavedTo", {
-      path: join("build", "abi", network, `${contractName}.json`),
+      path: chain
+        ? join("build", "abi", chain, network, `${contractName}.json`)
+        : join("build", "abi", network, `${contractName}.json`),
     }),
   );
 }
@@ -826,7 +828,8 @@ export function loadContract(
     network = getEnv("WEB3_ENV") ?? DEFAULT_NETWORK;
   }
 
-  const buildDir = abiDir || join(cwd(), "build", "abi", network);
+  const chain = extractChainFromAbiDir(abiDir) ?? getEnv("WEB3_CHAIN");
+  const buildDir = abiDir || resolveAbiDir(chain, network);
 
   // 首先尝试直接使用提供的合约名称
   let abiPath = join(buildDir, `${contractName}.json`);

@@ -33,7 +33,7 @@ export interface DeployOptions {
   force?: boolean;
   /** 自定义合约路径，如 "lib/pancake-swap-core/contracts/PancakeFactory.sol:PancakeFactory" */
   contractPath?: string;
-  /** ABI 输出目录，默认为 "build/abi/{network}" */
+  /** ABI 输出目录，默认为 "build/abi/{chain}/{network}" */
   abiDir?: string;
   /** 等待的区块确认数（默认为 2，local 网络默认为 0） */
   confirmations?: number;

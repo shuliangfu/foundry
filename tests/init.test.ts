@@ -111,9 +111,10 @@ describe("Init 项目初始化测试", () => {
       "tests",
       "build",
       "build/abi",
-      "build/abi/local",
-      "build/abi/testnet",
-      "build/abi/mainnet",
+      "build/abi/bsc",
+      "build/abi/bsc/local",
+      "build/abi/bsc/testnet",
+      "build/abi/bsc/mainnet",
       "config",
     ];
 
@@ -178,20 +179,15 @@ describe("Init 项目初始化测试", () => {
     expect(content).toContain("rpcUrl");
     // 验证是有效的 JSON 并包含必要的网络配置
     const jsonConfig = JSON.parse(content);
-    // 新格式：{ chain, network: { local, testnet, mainnet } }
-    if (jsonConfig.network) {
-      expect(jsonConfig.network.local).toBeDefined();
-      expect(jsonConfig.network.testnet).toBeDefined();
-      expect(jsonConfig.network.mainnet).toBeDefined();
-      // 验证新格式使用 rpcUrl 和 wssUrl
-      expect(jsonConfig.network.local.rpcUrl).toBeDefined();
-      expect(jsonConfig.network.local.wssUrl).toBeDefined();
-    } else {
-      // 向后兼容：旧格式 { local, testnet, mainnet }
-      expect(jsonConfig.local).toBeDefined();
-      expect(jsonConfig.testnet).toBeDefined();
-      expect(jsonConfig.mainnet).toBeDefined();
-    }
+    // 格式：{ defaultChain, network: { <chain>: { local, testnet, mainnet } } }
+    expect(jsonConfig.defaultChain).toBe("bsc");
+    expect(jsonConfig.network).toBeDefined();
+    expect(jsonConfig.network.bsc).toBeDefined();
+    expect(jsonConfig.network.bsc.local).toBeDefined();
+    expect(jsonConfig.network.bsc.testnet).toBeDefined();
+    expect(jsonConfig.network.bsc.mainnet).toBeDefined();
+    expect(jsonConfig.network.bsc.local.rpcUrl).toBeDefined();
+    expect(jsonConfig.network.bsc.local.wssUrl).toBeDefined();
   });
 
   // 示例文件创建测试

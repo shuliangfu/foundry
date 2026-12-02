@@ -42,9 +42,10 @@ const DIRECTORIES = [
   "tests",
   "build",
   "build/abi",
-  "build/abi/local",
-  "build/abi/testnet",
-  "build/abi/mainnet",
+  "build/abi/bsc",
+  "build/abi/bsc/local",
+  "build/abi/bsc/testnet",
+  "build/abi/bsc/mainnet",
   "config",
 ];
 

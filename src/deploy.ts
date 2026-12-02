@@ -20,6 +20,8 @@ function parseDeployArgs(argv: string[]): DeployCliOptions {
     const arg = argv[i];
     if ((arg === "--network" || arg === "-n") && argv[i + 1]) {
       options.network = argv[++i];
+    } else if (arg === "--chain" && argv[i + 1]) {
+      options.chain = argv[++i];
     } else if ((arg === "--contract" || arg === "-c") && argv[i + 1]) {
       const contracts: string[] = [];
       while (i + 1 < argv.length && !argv[i + 1].startsWith("-")) {

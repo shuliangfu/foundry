@@ -5,22 +5,31 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)， 版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- **多链配置**：`config/web3.json` 改为 `defaultChain` + `network.<chain>.local|testnet|mainnet`。
+  命令新增 `--chain`（不传则使用 `defaultChain`）。ABI 输出到 `build/abi/<chain>/<network>/`。
+  加载时会裁剪 `rpcUrl` / `wssUrl` 首尾空格，账户 `privateKey` 有无 `0x` 前缀均可。 仍兼容旧格式
+  `{ chain, network.local|testnet|mainnet }`。
+
 ## [1.9.0] - 2026-07-23
 
 ### 新增
 
-- **Node.js 22+ 兼容**：包现可通过 `tsx` 进行 TypeScript 转译在 Node.js 22+ 上运行。
-  `package.json` 声明 `engines.node >= 22`、`test:node` 脚本和 `npm:@jsr/dreamer__*` 依赖。
-  使用自定义 `test-node.mjs` 运行器逐个在主进程中执行测试文件，规避 Node 22 测试运行器
-  IPC/structuredClone bug（"Unable to deserialize cloned data due to invalid or unsupported
-  version"，由测试文件向 stdout 写入如 `logger.info` 触发）。
-- **9 作业 CI 矩阵**：Deno 2.9 / Bun 1.3 / Node.js 22 × Linux/macOS/Windows（原为 3 个仅 Deno 作业）。
-  Deno 作业传 `--minimum-dependency-age=0` 绕过 JSR 最小依赖日期约束（依赖图中存在比
+- **Node.js 22+ 兼容**：包现可通过 `tsx` 进行 TypeScript 转译在 Node.js 22+ 上运行。 `package.json`
+  声明 `engines.node >= 22`、`test:node` 脚本和 `npm:@jsr/dreamer__*` 依赖。 使用自定义
+  `test-node.mjs` 运行器逐个在主进程中执行测试文件，规避 Node 22 测试运行器 IPC/structuredClone
+  bug（"Unable to deserialize cloned data due to invalid or unsupported version"，由测试文件向
+  stdout 写入如 `logger.info` 触发）。
+- **9 作业 CI 矩阵**：Deno 2.9 / Bun 1.3 / Node.js 22 × Linux/macOS/Windows（原为 3 个仅 Deno
+  作业）。 Deno 作业传 `--minimum-dependency-age=0` 绕过 JSR 最小依赖日期约束（依赖图中存在比
   `runtime-adapter@1.2.2` 更早发布的传递依赖）。
 - **`tsconfig.json`**：Bundler moduleResolution + `node` types，供 Node 工具链使用。
 - **`deno.json` `compilerOptions.lib`**：新增 `["deno.ns", "deno.window", "esnext"]`，确保
-  `nodeModulesDir: "auto"` 加载 `@types/node` 时 Deno 专有类型（如 `import.meta.main`）仍可用
-  （否则 `@types/node` 会覆盖 `ImportMeta` 并丢失 `.main` 属性）。
+  `nodeModulesDir: "auto"` 加载 `@types/node` 时 Deno 专有类型（如 `import.meta.main`）仍可用 （否则
+  `@types/node` 会覆盖 `ImportMeta` 并丢失 `.main` 属性）。
 
 ### 变更
 
@@ -34,9 +43,8 @@
 - **`upgrade`/`setup` 命令**：Node.js 下全局 CLI 自安装/升级不支持（无 `deno install --global`
   等价命令）；抛出描述性 i18n 错误，引导用户使用 Deno/Bun 或 `npx`。新增 locale 键
   `nodeGlobalUpgradeUnsupported` / `nodeGlobalInstallUnsupported`（en-US.json 与 zh-CN.json）。
-- **依赖升级**：`runtime-adapter` ^1.0.18 → ^1.2.2、`i18n` ^1.0.1 → ^1.1.2、
-  `web3` ^1.0.9 → ^1.2.0、`logger` ^1.0.2 → ^1.1.0、`console` ^1.0.12 → ^1.1.0、
-  `test` ^1.0.12 → ^1.2.3。
+- **依赖升级**：`runtime-adapter` ^1.0.18 → ^1.2.2、`i18n` ^1.0.1 → ^1.1.2、 `web3` ^1.0.9 →
+  ^1.2.0、`logger` ^1.0.2 → ^1.1.0、`console` ^1.0.12 → ^1.1.0、 `test` ^1.0.12 → ^1.2.3。
 - **描述**：更新为提及 Node.js 22+。
 
 ### 说明
