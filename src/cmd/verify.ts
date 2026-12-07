@@ -179,6 +179,30 @@ const NETWORK_MAP: Record<string, {
       explorerUrl: "https://blastscan.io/address",
     },
   },
+  // zkSync Era（MeYou 钱包/兑换已支持）
+  zksync: {
+    testnet: {
+      apiUrl: "https://explorer.sepolia.era.zksync.dev/api",
+      explorerUrl: "https://sepolia.explorer.zksync.io/address",
+      verifier: "blockscout",
+    },
+    mainnet: {
+      apiUrl: "https://block-explorer-api.mainnet.zksync.io/api",
+      explorerUrl: "https://explorer.zksync.io/address",
+      verifier: "blockscout",
+    },
+  },
+  // opBNB（MeYou 钱包/兑换已支持）
+  opbnb: {
+    testnet: {
+      apiUrl: "https://api-opbnb-testnet.bscscan.com/api",
+      explorerUrl: "https://opbnb-testnet.bscscan.com/address",
+    },
+    mainnet: {
+      apiUrl: "https://api-opbnb.bscscan.com/api",
+      explorerUrl: "https://opbnb.bscscan.com/address",
+    },
+  },
   // Morph (L2)，使用 Blockscout 验证，主网 2818 / 测试网 Hoodi 2910
   morph: {
     testnet: {

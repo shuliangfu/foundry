@@ -110,9 +110,12 @@ export function getScriptPath(scriptName: "deploy" | "verify"): string {
       scriptPath = join(currentDir, `${scriptName}.ts`);
     }
   } else {
-    // 本地运行，使用文件路径
+    // 本地运行：本文件在 src/utils/，deploy.ts / verify.ts 在 src/
     const currentDir = dirname(currentFileUrl.replace(/^file:\/\//, ""));
-    scriptPath = join(currentDir, `${scriptName}.ts`);
+    const srcDir = currentDir.endsWith("/utils") || currentDir.endsWith("\\utils")
+      ? dirname(currentDir)
+      : currentDir;
+    scriptPath = join(srcDir, `${scriptName}.ts`);
   }
 
   // 缓存结果（基于当前文件 URL，因为它在运行时是固定的）

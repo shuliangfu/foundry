@@ -351,6 +351,7 @@ export function getVscodeExtensions(): string {
 
 /** config/web3.json 默认内容 */
 export function getConfigWeb3Json(): string {
+  // defaultChain 仍是 bsc；其余条目覆盖 MeYou 钱包/兑换已支持的 EVM 链，RPC 只用公开可核对地址。
   return `{
   "defaultChain": "bsc",
   "network": {
@@ -368,8 +369,8 @@ export function getConfigWeb3Json(): string {
       },
       "testnet": {
         "chainId": 97,
-        "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
-        "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
+        "rpcUrl": "https://data-seed-prebsc-2-s3.bnbchain.org:8545",
+        "wssUrl": "wss://bsc-testnet-rpc.publicnode.com",
         "accounts": [
           {
             "address": "your-testnet-address-here",
@@ -379,14 +380,130 @@ export function getConfigWeb3Json(): string {
       },
       "mainnet": {
         "chainId": 56,
-        "rpcUrl": "https://go.getblock.io/your-api-key",
-        "wssUrl": "wss://go.getblock.io/your-api-key",
+        "rpcUrl": "https://bsc-dataseed.binance.org/",
+        "wssUrl": "wss://bsc-rpc.publicnode.com",
         "accounts": [
           {
             "address": "your-mainnet-address-here",
             "privateKey": "your-mainnet-private-key-here"
           }
         ]
+      }
+    },
+    "eth": {
+      "local": {
+        "chainId": 31337,
+        "rpcUrl": "http://127.0.0.1:8545",
+        "wssUrl": "ws://127.0.0.1:8545",
+        "accounts": []
+      },
+      "testnet": {
+        "chainId": 11155111,
+        "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+        "wssUrl": "wss://ethereum-sepolia-rpc.publicnode.com",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 1,
+        "rpcUrl": "https://ethereum-rpc.publicnode.com",
+        "wssUrl": "wss://ethereum-rpc.publicnode.com",
+        "accounts": []
+      }
+    },
+    "polygon": {
+      "testnet": {
+        "chainId": 80002,
+        "rpcUrl": "https://polygon-amoy.drpc.org",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 137,
+        "rpcUrl": "https://polygon-rpc.com",
+        "accounts": []
+      }
+    },
+    "arbitrum": {
+      "testnet": {
+        "chainId": 421614,
+        "rpcUrl": "https://sepolia-rollup.arbitrum.io/rpc",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 42161,
+        "rpcUrl": "https://arb1.arbitrum.io/rpc",
+        "accounts": []
+      }
+    },
+    "optimism": {
+      "testnet": {
+        "chainId": 11155420,
+        "rpcUrl": "https://sepolia.optimism.io",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 10,
+        "rpcUrl": "https://mainnet.optimism.io",
+        "accounts": []
+      }
+    },
+    "base": {
+      "testnet": {
+        "chainId": 84532,
+        "rpcUrl": "https://sepolia.base.org",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 8453,
+        "rpcUrl": "https://mainnet.base.org",
+        "accounts": []
+      }
+    },
+    "avalanche": {
+      "testnet": {
+        "chainId": 43113,
+        "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 43114,
+        "rpcUrl": "https://api.avax.network/ext/bc/C/rpc",
+        "accounts": []
+      }
+    },
+    "linea": {
+      "testnet": {
+        "chainId": 59141,
+        "rpcUrl": "https://rpc.sepolia.linea.build",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 59144,
+        "rpcUrl": "https://rpc.linea.build",
+        "accounts": []
+      }
+    },
+    "zksync": {
+      "testnet": {
+        "chainId": 300,
+        "rpcUrl": "https://sepolia.era.zksync.dev",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 324,
+        "rpcUrl": "https://mainnet.era.zksync.io",
+        "accounts": []
+      }
+    },
+    "opbnb": {
+      "testnet": {
+        "chainId": 5611,
+        "rpcUrl": "https://opbnb-testnet-rpc.bnbchain.org",
+        "accounts": []
+      },
+      "mainnet": {
+        "chainId": 204,
+        "rpcUrl": "https://opbnb-mainnet-rpc.bnbchain.org",
+        "accounts": []
       }
     }
   }
