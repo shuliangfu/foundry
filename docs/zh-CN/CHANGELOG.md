@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-09
+
 ### 新增
 
 - **`config/web3.json` 配置部署确认数**：可按链和网络设置 `confirmations`，例如

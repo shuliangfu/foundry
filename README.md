@@ -336,11 +336,12 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Changelog
 
-**v1.10.0** (2026-12-02)
+**v1.10.1** (2026-12-09)
 
-- **Added**: Multi-chain config (`defaultChain` plus `network.<chain>.local|testnet|mainnet`), CLI
-  `--chain` (falls back to `defaultChain`), and ABI output under `build/abi/<chain>/<network>/`. The
-  previous `{ chain, network.local|testnet|mainnet }` format is still accepted.
+- **Added**: Deploy confirmations can be set per chain and network in `config/web3.json`, e.g.
+  `network.bsc.local.confirmations: 0`. Precedence: explicit `--confirmations` > the current
+  chain/network `confirmations` > built-in default (0 for local, 2 for other networks).
+- **Fixed**: `foundry deploy` no longer injects a default of 2 when `--confirmations` is omitted.
 
 Full history: [docs/en-US/CHANGELOG.md](./docs/en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./docs/zh-CN/CHANGELOG.md)

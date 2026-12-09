@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-09
+
 ### Added
 
 - **Deploy confirmations in `config/web3.json`**: each chain and network can set `confirmations`,

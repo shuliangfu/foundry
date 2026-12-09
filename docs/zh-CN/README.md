@@ -1030,11 +1030,12 @@ await advanceTime(365); // 推进 1 年
 
 ## 变更日志
 
-**v1.10.0**（2026-12-02）
+**v1.10.1**（2026-12-09）
 
-- **新增**：多链配置（`defaultChain` + `network.<chain>.local|testnet|mainnet`）、命令 `--chain`
-  （不传则使用 `defaultChain`），ABI 输出到 `build/abi/<chain>/<network>/`。仍兼容旧格式
-  `{ chain, network.local|testnet|mainnet }`。
+- **新增**：部署确认数可按链和网络写在 `config/web3.json`，例如
+  `network.bsc.local.confirmations: 0`。优先级：命令行显式 `--confirmations` > 当前链当前网络的
+  `confirmations` > 内置默认（local 为 0，其他网络为 2）。
+- **修复**：未传 `--confirmations` 时，`foundry deploy` 不再注入默认的 2。
 
 完整历史：[docs/en-US/CHANGELOG.md](../en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./CHANGELOG.md)
