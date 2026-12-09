@@ -433,7 +433,7 @@
       "readmeConfigEnv": "Config env",
       "readmeEnvEdit": "Edit .env; WEB3_ENV=local (optional: local, testnet, mainnet); ETH_API_KEY for verify",
       "readmeEnvNote": "Note: .env was created on init; edit as needed.",
-      "readmeConfigNetwork": "Edit config/web3.json for network and account.",
+      "readmeConfigNetwork": "Edit config/web3.json for network and account. The block confirmations to wait after deploy can also be set per chain and network here, e.g. `network.bsc.local.confirmations: 0` (0 is recommended for local; testnet and mainnet default to 2). Precedence: CLI `--confirmations` > `confirmations` of the current chain/network > built-in default.",
       "readmeForgeBuild2": "Build contracts",
       "readmeRunTest": "Run tests",
       "readmeDenoTest": "Run with Deno",

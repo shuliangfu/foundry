@@ -227,7 +227,7 @@ foundry deploy --network testnet --confirmations 3
 | `--force`         | `-f` | 强制重新部署已存在的合约                                                      |
 | `--verify`        | -    | 部署完成后自动在区块浏览器上验证                                              |
 | `--api-key`       | -    | Etherscan/BSCScan 等 API Key。验证时也可用环境变量 `ETH_API_KEY`              |
-| `--confirmations` | -    | 等待的区块确认数（默认: local 网络为 0，其他网络为 2）                        |
+| `--confirmations` | -    | 等待的区块确认数（不传时读 web3.json，未配置则 local 为 0，其他为 2）         |
 
 ---
 
@@ -945,6 +945,7 @@ await advanceTime(365); // 推进 1 年
         "chainId": 31337,
         "rpcUrl": "http://127.0.0.1:8545",
         "wssUrl": "ws://127.0.0.1:8545",
+        "confirmations": 0,
         "accounts": [
           {
             "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
@@ -956,6 +957,7 @@ await advanceTime(365); // 推进 1 年
         "chainId": 97,
         "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
         "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
+        "confirmations": 2,
         "accounts": [
           {
             "address": "your-testnet-address-here",
@@ -967,6 +969,7 @@ await advanceTime(365); // 推进 1 年
         "chainId": 56,
         "rpcUrl": "https://go.getblock.io/your-api-key",
         "wssUrl": "wss://go.getblock.io/your-api-key",
+        "confirmations": 2,
         "accounts": [
           {
             "address": "your-mainnet-address-here",

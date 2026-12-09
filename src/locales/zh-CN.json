@@ -433,7 +433,7 @@
       "readmeConfigEnv": "配置环境变量",
       "readmeEnvEdit": "编辑 .env 文件，配置你的环境变量；WEB3_ENV=local；ETH_API_KEY 用于合约验证",
       "readmeEnvNote": "注意：项目初始化时已自动创建 .env 文件，你可以直接编辑它。",
-      "readmeConfigNetwork": "编辑 config/web3.json 文件，配置你的网络和账户信息。",
+      "readmeConfigNetwork": "编辑 config/web3.json 文件，配置你的网络和账户信息。部署后等待的区块确认数也可以按链和网络写在这里，例如 `network.bsc.local.confirmations: 0`（local 建议 0，测试网和主网默认 2）。优先级：命令行 `--confirmations` > 当前链当前网络的 `confirmations` > 内置默认。",
       "readmeForgeBuild2": "编译合约",
       "readmeRunTest": "运行测试",
       "readmeDenoTest": "使用 Deno 测试",

@@ -153,7 +153,7 @@ foundry deploy --network testnet --confirmations 3
 | `--force`         | `-f`  | Force redeploy                                             |
 | `--verify`        | -     | Verify on block explorer after deploy                      |
 | `--api-key`       | -     | Explorer API key (or `ETH_API_KEY`)                        |
-| `--confirmations` | -     | Block confirmations (default: local=0, others=2)           |
+| `--confirmations` | -     | Block confirmations (else web3.json; local=0, others=2)    |
 
 #### `foundry verify`
 
@@ -270,6 +270,61 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 ## Notes
 
 - Configure `config/web3.json` after `init` (`defaultChain`, per-chain networks and accounts).
+- Deploy confirmations can be set per chain and network in `config/web3.json`
+  (`network.<chain>.<network>.confirmations`). Precedence: explicit `--confirmations` > the current
+  chain/network `confirmations` > built-in default (0 for local, 2 for other networks).
+
+**config/web3.json**
+
+```json
+{
+  "defaultChain": "bsc",
+  "network": {
+    "bsc": {
+      "local": {
+        "chainId": 31337,
+        "rpcUrl": "http://127.0.0.1:8545",
+        "wssUrl": "ws://127.0.0.1:8545",
+        "confirmations": 0,
+        "accounts": [
+          {
+            "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "privateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+          }
+        ]
+      },
+      "testnet": {
+        "chainId": 97,
+        "rpcUrl": "https://bsc-testnet.nodereal.io/v1/your-api-key",
+        "wssUrl": "wss://bsc-testnet.nodereal.io/ws/v1/your-api-key",
+        "confirmations": 2,
+        "accounts": [
+          {
+            "address": "your-testnet-address-here",
+            "privateKey": "your-testnet-private-key-here"
+          }
+        ]
+      },
+      "mainnet": {
+        "chainId": 56,
+        "rpcUrl": "https://go.getblock.io/your-api-key",
+        "wssUrl": "wss://go.getblock.io/your-api-key",
+        "confirmations": 2,
+        "accounts": [
+          {
+            "address": "your-mainnet-address-here",
+            "privateKey": "your-mainnet-private-key-here"
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+- `confirmations` (optional): block confirmations to wait after a deploy, configured per chain and
+  network. With `"confirmations": 0` under `network.bsc.local`, `foundry deploy --network local` no
+  longer needs `--confirmations 0`.
 - ABI files are written to `build/abi/<chain>/<network>/` (e.g. `build/abi/bsc/testnet/`).
 - Use `.env` for `WEB3_ENV`, `ETH_API_KEY`; never hardcode keys.
 - Deploy scripts live in `deploy/` (not `script/`).

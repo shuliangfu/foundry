@@ -352,6 +352,7 @@ export function getVscodeExtensions(): string {
 /** config/web3.json 默认内容 */
 export function getConfigWeb3Json(): string {
   // defaultChain 仍是 bsc；其余条目覆盖 MeYou 钱包/兑换已支持的 EVM 链，RPC 只用公开可核对地址。
+  // confirmations 按链和网络配置部署后等待的区块确认数：local 写 0（本地 anvil 不出空块，等待确认会超时），测试网和主网写 2（与内置默认一致）。
   return `{
   "defaultChain": "bsc",
   "network": {
@@ -360,6 +361,7 @@ export function getConfigWeb3Json(): string {
         "chainId": 31337,
         "rpcUrl": "http://127.0.0.1:8545",
         "wssUrl": "ws://127.0.0.1:8545",
+        "confirmations": 0,
         "accounts": [
           {
             "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
@@ -371,6 +373,7 @@ export function getConfigWeb3Json(): string {
         "chainId": 97,
         "rpcUrl": "https://data-seed-prebsc-2-s3.bnbchain.org:8545",
         "wssUrl": "wss://bsc-testnet-rpc.publicnode.com",
+        "confirmations": 2,
         "accounts": [
           {
             "address": "your-testnet-address-here",
@@ -382,6 +385,7 @@ export function getConfigWeb3Json(): string {
         "chainId": 56,
         "rpcUrl": "https://bsc-dataseed.binance.org/",
         "wssUrl": "wss://bsc-rpc.publicnode.com",
+        "confirmations": 2,
         "accounts": [
           {
             "address": "your-mainnet-address-here",
@@ -395,18 +399,21 @@ export function getConfigWeb3Json(): string {
         "chainId": 31337,
         "rpcUrl": "http://127.0.0.1:8545",
         "wssUrl": "ws://127.0.0.1:8545",
+        "confirmations": 0,
         "accounts": []
       },
       "testnet": {
         "chainId": 11155111,
         "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
         "wssUrl": "wss://ethereum-sepolia-rpc.publicnode.com",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 1,
         "rpcUrl": "https://ethereum-rpc.publicnode.com",
         "wssUrl": "wss://ethereum-rpc.publicnode.com",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -414,11 +421,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 80002,
         "rpcUrl": "https://polygon-amoy.drpc.org",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 137,
         "rpcUrl": "https://polygon-rpc.com",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -426,11 +435,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 421614,
         "rpcUrl": "https://sepolia-rollup.arbitrum.io/rpc",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 42161,
         "rpcUrl": "https://arb1.arbitrum.io/rpc",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -438,11 +449,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 11155420,
         "rpcUrl": "https://sepolia.optimism.io",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 10,
         "rpcUrl": "https://mainnet.optimism.io",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -450,11 +463,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 84532,
         "rpcUrl": "https://sepolia.base.org",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 8453,
         "rpcUrl": "https://mainnet.base.org",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -462,11 +477,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 43113,
         "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 43114,
         "rpcUrl": "https://api.avax.network/ext/bc/C/rpc",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -474,11 +491,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 59141,
         "rpcUrl": "https://rpc.sepolia.linea.build",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 59144,
         "rpcUrl": "https://rpc.linea.build",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -486,11 +505,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 300,
         "rpcUrl": "https://sepolia.era.zksync.dev",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 324,
         "rpcUrl": "https://mainnet.era.zksync.io",
+        "confirmations": 2,
         "accounts": []
       }
     },
@@ -498,11 +519,13 @@ export function getConfigWeb3Json(): string {
       "testnet": {
         "chainId": 5611,
         "rpcUrl": "https://opbnb-testnet-rpc.bnbchain.org",
+        "confirmations": 2,
         "accounts": []
       },
       "mainnet": {
         "chainId": 204,
         "rpcUrl": "https://opbnb-mainnet-rpc.bnbchain.org",
+        "confirmations": 2,
         "accounts": []
       }
     }
