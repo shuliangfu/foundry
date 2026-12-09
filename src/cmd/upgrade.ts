@@ -18,6 +18,7 @@ import type { JsrDenoJson, JsrMetaData } from "../types/index.ts";
 import { getInstalledVersion, readCache, setInstalledVersion, writeCache } from "../utils/cache.ts";
 import { createLoadingProgressBar } from "../utils/cli-utils.ts";
 import { parseJsrPackageFromUrl, parseJsrVersionFromUrl } from "../utils/jsr.ts";
+import { allowFreshDepsInGlobalCliWrapper, withFreshDependencyAge } from "../utils/runtime.ts";
 import { logger } from "../utils/logger.ts";
 
 /** 查找框架根目录（包含 deno.json 的目录） */
@@ -232,7 +233,16 @@ export async function runUpgradeCli(options: UpgradeCliOptions): Promise<void> {
     const packageInfo = parseJsrPackageFromUrl();
     const packageName = packageInfo?.packageName || "@dreamer/foundry";
     const cliUrl = `jsr:${packageName}@${latestVersion}/cli`;
-    const args = ["install", "-A", "--global", "--force", "--name", "foundry", cliUrl];
+    // Deno 2.9 默认跳过 24 小时内的新版本，升级刚发布的包必须关掉（仅 Deno，与 dweb 一致）。
+    const args = withFreshDependencyAge([
+      "install",
+      "-A",
+      "--global",
+      "--force",
+      "--name",
+      "foundry",
+      cliUrl,
+    ]);
 
     const installProgressBar = createLoadingProgressBar($tr("foundry.upgrade.installProgress"));
     const installProgressInterval = installProgressBar.start();
@@ -253,6 +263,8 @@ export async function runUpgradeCli(options: UpgradeCliOptions): Promise<void> {
       installProgressBar.stop(installProgressInterval);
 
       if (output.success) {
+        // wrapper 保留 --config，补上 --minimum-dependency-age=0，保证启动时也能解析刚发布的版本。
+        await allowFreshDepsInGlobalCliWrapper();
         try {
           await setInstalledVersion(latestVersion, packageName);
         } catch {

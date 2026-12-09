@@ -46,6 +46,7 @@ import { $tr } from "./i18n.ts";
 import type { JsrDenoJson, JsrMetaData } from "./types/index.ts";
 import { readCache, setInstalledVersion, writeCache } from "./utils/cache.ts";
 import { parseJsrPackageFromUrl } from "./utils/jsr.ts";
+import { allowFreshDepsInGlobalCliWrapper, withFreshDependencyAge } from "./utils/runtime.ts";
 import { logger } from "./utils/logger.ts";
 
 /**
@@ -346,7 +347,9 @@ async function install(): Promise<void> {
     // 根据运行时环境选择正确的命令
     const runtime = IS_BUN ? "bun" : "deno";
     const cmd = createCommand(runtime, {
-      args: args,
+      // Deno 2.9 默认跳过 24 小时内的新版本，安装刚发布的包必须关掉（仅 Deno，与 dweb 一致）。
+      // 必须在 --config / 入口说明符都追加完之后再插入，否则会插到 --name 和它的值之间。
+      args: withFreshDependencyAge(args),
       stdout: "piped",
       stderr: "piped",
     });
@@ -357,6 +360,8 @@ async function install(): Promise<void> {
     const stderrText = new TextDecoder().decode(output.stderr);
 
     if (output.success) {
+      // wrapper 保留 --config，补上 --minimum-dependency-age=0，保证启动时也能解析刚发布的版本。
+      await allowFreshDepsInGlobalCliWrapper();
       // 安装成功后，将版本号写入全局缓存（这是全局版本号的标准来源）
       try {
         const packageInfo = parseJsrPackageFromUrl() || readLocalDenoJson();

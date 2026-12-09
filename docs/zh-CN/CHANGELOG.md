@@ -7,6 +7,19 @@
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-09
+
+### 修复
+
+- **`foundry upgrade` / 全局安装**：Deno 下的 `deno install --global` 命令带上
+  `--minimum-dependency-age=0`，避免 Deno 2.9 默认的 24
+  小时依赖年龄检查拦住刚发布的版本。安装成功后改写 `~/.deno/bin` 的 foundry
+  wrapper，保留 `--config` 并补上同一个参数，保证启动时也能解析刚发布的版本。
+
+### 变更
+
+- **配置**：仓库 `deno.json` 与 `foundry init` 生成的 `deno.json` 新增 `"minimumDependencyAge": 0`。
+
 ## [1.10.1] - 2026-12-09
 
 ### 新增

@@ -262,6 +262,7 @@ export function getDenoJsonTemplate(version: string, testVersion: string = "1.0.
     "@dreamer/foundry": "jsr:@dreamer/foundry@^${version}",
     "@dreamer/test": "jsr:@dreamer/test@^${testVersion}"
   },
+  "minimumDependencyAge": 0,
   "nodeModulesDir": "auto",
   "fmt": {
     "files": {

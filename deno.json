@@ -1,5 +1,5 @@
 {
-  "version": "1.10.1",
+  "version": "1.10.2",
   "name": "@dreamer/foundry",
   "description": "Foundry deployment and verification utilities for Deno, Bun, and Node.js 22+",
   "license": "Apache-2.0",
@@ -54,6 +54,7 @@
       ]
     }
   },
+  "minimumDependencyAge": 0,
   "nodeModulesDir": "auto",
   "compilerOptions": {
     "lib": ["deno.ns", "deno.window", "esnext"]
