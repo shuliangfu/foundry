@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+### 新增
+
+- **`config/web3.json` 配置部署确认数**：可按链和网络设置 `confirmations`，例如
+  `network.bsc.local.confirmations: 0`。优先级：命令行显式传入 `--confirmations` >
+  `config/web3.json` 当前链当前网络的 `confirmations` > 内置默认（local 为 0，其他网络为 2）。
+
+### 修复
+
+- **CLI `--confirmations` 默认值**：未传 `--confirmations` 时，`foundry deploy`
+  不再向子进程注入默认的 2，`config/web3.json` 的配置和 local 内置默认 0 可以生效。
+
 ## [1.10.0] - 2026-12-02
 
 ### 新增

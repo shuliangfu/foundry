@@ -134,9 +134,9 @@ export function createDeployerFromEnv(): Deployer {
   const chainId = chainIdStr ? parseInt(chainIdStr, 10) : undefined;
   const config: NetworkConfig = { rpcUrl, privateKey, address, chainId };
   const force = getEnv("FOUNDRY_DEPLOY_FORCE") === "1";
-  const confirmationsStr = getEnv("FOUNDRY_CONFIRMATIONS");
-  const confirmations = confirmationsStr ? parseInt(confirmationsStr, 10) : undefined;
-  return createDeployer(network, config, force, confirmations, chain);
+  // 确认数统一在 forgeDeploy 中解析：显式传入 > web3.json 当前链当前网络 > 内置默认。
+  // 这里不再把环境变量当作确认数来源，避免它被当成显式传入而盖掉 web3.json 的配置
+  return createDeployer(network, config, force, undefined, chain);
 }
 
 export function createDeployer(

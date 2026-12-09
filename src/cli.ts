@@ -101,7 +101,8 @@ cli
     name: "confirmations",
     description: $tr("foundry.cli.confirmationsDesc"),
     requiresValue: true,
-    defaultValue: 2,
+    // 不设 defaultValue：未显式传入时不向子进程传递确认数，
+    // 由子进程按 web3.json 当前网络 > 内置默认 解析
     type: "number",
   })
   .action(async (_args, options) => {

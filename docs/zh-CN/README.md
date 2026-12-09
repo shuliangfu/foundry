@@ -990,6 +990,9 @@ await advanceTime(365); // 推进 1 年
   - `rpcUrl`: RPC 节点 URL（HTTP）
   - `wssUrl`: WebSocket RPC URL（可选）
   - `accounts`: 账户列表，包含地址和私钥
+  - `confirmations`: 部署后等待的区块确认数（可选），按链和网络分别配置，如
+    `network.bsc.local.confirmations: 0`。优先级：命令行 `--confirmations` > 当前链当前网络的
+    `confirmations` > 内置默认（local 为 0，其他网络为 2）
 
 **环境变量**：
 

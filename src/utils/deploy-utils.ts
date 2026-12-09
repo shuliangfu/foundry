@@ -339,10 +339,18 @@ export async function forgeDeploy(
   ];
 
   // 计算需要等待的区块确认数（部署成功后使用）
-  // local 网络默认不等待确认（0），其他网络默认等待 2 个区块确认
+  // 优先级：显式传入（命令行 --confirmations 或调用方参数）
+  //   > 当前链当前网络的 config/web3.json confirmations
+  //   > 内置默认：local 网络为 0，其他网络为 2
   const isLocalNetwork = network === "local" || config.rpcUrl.includes("127.0.0.1") ||
     config.rpcUrl.includes("localhost");
-  const confirmations = options.confirmations ?? (isLocalNetwork ? 0 : 2);
+  // 动态导入避免与 web3.ts 形成静态循环依赖（web3.ts 引用了本模块的 loadContract）
+  const { resolveDeployConfirmations } = await import("./web3.ts");
+  const confirmations = resolveDeployConfirmations(
+    options.confirmations,
+    extractChainFromAbiDir(options.abiDir),
+    network,
+  ) ?? (isLocalNetwork ? 0 : 2);
 
   if (argsArray.length > 0) {
     forgeArgs.push("--constructor-args");

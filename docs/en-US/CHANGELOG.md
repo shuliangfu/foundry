@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Deploy confirmations in `config/web3.json`**: each chain and network can set `confirmations`,
+  e.g. `network.bsc.local.confirmations: 0`. Precedence: explicit `--confirmations` on the command
+  line > the current chain/network `confirmations` in `config/web3.json` > built-in default (0 for
+  local, 2 for other networks).
+
+### Fixed
+
+- **CLI `--confirmations` default**: `foundry deploy` no longer injects a default of 2 when
+  `--confirmations` is not passed, so the `config/web3.json` value and the built-in local default of
+  0 now take effect.
+
 ## [1.10.0] - 2026-12-02
 
 ### Added

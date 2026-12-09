@@ -243,6 +243,73 @@ export function resolveChainName(chainFromOption?: string, projectRoot?: string)
   return getDefaultChain(projectRoot);
 }
 
+/**
+ * 解析确认数：只接受非负整数（数字或纯数字字符串），其他值视为未配置
+ */
+export function parseConfirmationsValue(value: unknown): number | undefined {
+  if (typeof value === "number") {
+    return Number.isInteger(value) && value >= 0 ? value : undefined;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!/^\d+$/.test(trimmed)) return undefined;
+    return parseInt(trimmed, 10);
+  }
+  return undefined;
+}
+
+/**
+ * 读取 config/web3.json 中指定链、指定网络节点上的 confirmations。
+ * 只读取精确匹配的节点（network.<chain>.<network>，旧格式为 network.<network>），
+ * 不回退到 local，避免 testnet/mainnet 误用 local 的确认数。
+ * 配置文件缺失、节点缺失或值非法时返回 undefined。
+ */
+export function readWeb3Confirmations(
+  chain?: string,
+  network?: string,
+  projectRoot?: string,
+): number | undefined {
+  const file = loadWeb3File(projectRoot);
+  if (!file || !file.json.network || typeof file.json.network !== "object") {
+    return undefined;
+  }
+  const networkMap = file.json.network as Record<string, unknown>;
+  const web3Env = network && network.trim() !== ""
+    ? network.trim()
+    : (getEnv("WEB3_ENV") || DEFAULT_NETWORK);
+  const requestedChain = chain && chain.trim() !== "" ? chain.trim() : undefined;
+  const resolvedChain = requestedChain || resolveChainName(undefined, projectRoot) || undefined;
+
+  let node: unknown;
+  if (isMultiChainFormat(networkMap)) {
+    if (!resolvedChain) return undefined;
+    const chainNetworks = networkMap[resolvedChain];
+    if (!chainNetworks || typeof chainNetworks !== "object") return undefined;
+    node = (chainNetworks as Record<string, unknown>)[web3Env];
+  } else {
+    node = networkMap[web3Env];
+  }
+  if (!node || typeof node !== "object") return undefined;
+  return parseConfirmationsValue((node as Record<string, unknown>).confirmations);
+}
+
+/**
+ * 解析部署等待的区块确认数（不含内置默认值）。
+ * 优先级：显式传入（命令行 --confirmations 或调用方参数）
+ *   > 当前链当前网络的 config/web3.json confirmations
+ * 两者都未配置时返回 undefined，由 forgeDeploy 使用内置默认（local 为 0，其他网络为 2）。
+ */
+export function resolveDeployConfirmations(
+  explicit?: number,
+  chain?: string,
+  network?: string,
+  projectRoot?: string,
+): number | undefined {
+  const fromExplicit = parseConfirmationsValue(explicit);
+  if (fromExplicit !== undefined) return fromExplicit;
+  return readWeb3Confirmations(chain, network, projectRoot);
+}
+
 function availableEnvs(networkNode: Record<string, unknown> | undefined): string[] {
   return networkNode ? Object.keys(networkNode) : [];
 }
