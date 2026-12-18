@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-18
+
 ### 修复
 
 - **`foundry run`**：导出 `run(runtime)` 的脚本改为用当前项目的配置加载。有 `deno.json` 时执行

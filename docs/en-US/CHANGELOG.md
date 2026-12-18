@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-18
+
 ### Fixed
 
 - **`foundry run`**: a script that exports `run(runtime)` now loads through the current project's

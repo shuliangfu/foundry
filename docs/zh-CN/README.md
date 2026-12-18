@@ -1047,13 +1047,10 @@ await advanceTime(365); // 推进 1 年
 
 ## 变更日志
 
-**v1.11.0**（2026-12-18）
+**v1.11.1**（2026-12-18）
 
-- **新增**：`foundry run` 会调用导出的 `run(runtime)`。`runtime` 从 `config/web3.json`
-  读取当前网络。`web3(name)` 与 `loadContract(name)` 是同一个方法。`args`
-  同时是位置参数数组和命名参数对象。`runtime.cmd` 提供 `prompt`、`input`、`confirm`、`select`、
-  `multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、
-  `table`。没有导出 `run` 的旧脚本仍在子进程里执行。
+- **修复**：`foundry run` 用当前项目的配置加载导出 `run(runtime)` 的脚本。有 `deno.json` 时执行
+  `deno run --config`，只有 `package.json` 时用 Bun 或 Node。
 
 完整历史：[docs/en-US/CHANGELOG.md](../en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./CHANGELOG.md)
