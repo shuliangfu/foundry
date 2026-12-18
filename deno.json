@@ -1,5 +1,5 @@
 {
-  "version": "1.10.2",
+  "version": "1.11.0",
   "name": "@dreamer/foundry",
   "description": "Foundry deployment and verification utilities for Deno, Bun, and Node.js 22+",
   "license": "Apache-2.0",

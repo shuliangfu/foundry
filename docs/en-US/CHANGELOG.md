@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-18
+
 ### Added
 
 - **`foundry run`**: a script may export `run(runtime)`. The runtime loads the selected network from
@@ -16,6 +18,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
   `interactiveMenuSearch`, and `table`. Scripts that do not export `run` still execute in a child
   process.
+
+### Changed
+
+- **Dependencies**: `@dreamer/console` is `^1.1.2`, `@dreamer/i18n` is `^1.1.3`, `@dreamer/web3` is
+  `^1.3.0`, `@dreamer/logger` is `^1.1.1`, `@dreamer/runtime-adapter` is `^1.2.4`, and
+  `@dreamer/test` is `^1.2.6`.
 
 ## [1.10.2] - 2026-12-09
 

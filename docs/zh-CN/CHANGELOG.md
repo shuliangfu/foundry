@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-18
+
 ### 新增
 
 - **`foundry run`**：脚本可以导出 `run(runtime)`。`runtime` 从 `config/web3.json` 提供当前网络的
@@ -15,6 +17,12 @@
   `args[0]`、`args.fee`、`args.t`。`runtime.cmd` 提供
   `prompt`、`input`、`confirm`、`select`、`multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、`table`。没有导出
   `run` 的旧脚本仍在子进程里执行。
+
+### 变更
+
+- **依赖**：`@dreamer/console` 升到 `^1.1.2`，`@dreamer/i18n` 升到 `^1.1.3`，`@dreamer/web3` 升到
+  `^1.3.0`，`@dreamer/logger` 升到 `^1.1.1`，`@dreamer/runtime-adapter` 升到
+  `^1.2.4`，`@dreamer/test` 升到 `^1.2.6`。
 
 ## [1.10.2] - 2026-12-09
 

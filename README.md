@@ -372,12 +372,14 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Changelog
 
-**v1.10.1** (2026-12-09)
+**v1.11.0** (2026-12-18)
 
-- **Added**: Deploy confirmations can be set per chain and network in `config/web3.json`, e.g.
-  `network.bsc.local.confirmations: 0`. Precedence: explicit `--confirmations` > the current
-  chain/network `confirmations` > built-in default (0 for local, 2 for other networks).
-- **Fixed**: `foundry deploy` no longer injects a default of 2 when `--confirmations` is omitted.
+- **Added**: `foundry run` calls an exported `run(runtime)`. The runtime loads the selected network
+  from `config/web3.json`. `web3(name)` and `loadContract(name)` are the same method. `args` is both
+  a positional array and a named object. `runtime.cmd` exposes `prompt`, `input`, `confirm`,
+  `select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
+  `interactiveMenuSearch`, and `table`. Scripts that do not export `run` still run in a child
+  process.
 
 Full history: [docs/en-US/CHANGELOG.md](./docs/en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./docs/zh-CN/CHANGELOG.md)
