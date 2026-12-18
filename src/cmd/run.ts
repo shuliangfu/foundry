@@ -1,9 +1,9 @@
 /**
  * run 命令：执行用户脚本。
  *
- * 脚本导出 `run(runtime)` 时，用当前项目的配置启动子进程再调用它：
- * 有 deno.json 就 `deno run --config`，否则用 Bun 或 Node。
- * 没有这个导出的旧脚本仍按原来的子进程方式执行。
+ * 脚本导出 `run(runtime)` 时，用当前项目的配置执行一段加载代码再调用它：
+ * 有 deno.json 就 `deno eval --config`，否则用 `bun -e` 或 `node --eval`。
+ * 不在项目目录里写临时文件。没有这个导出的旧脚本仍按原来的子进程方式执行。
  */
 
 import {
@@ -24,16 +24,18 @@ import {
   exit,
   getEnv,
   isAbsolute,
-  join,
   readTextFileSync,
-  removeSync,
   resolve,
   setEnv,
-  writeTextFileSync,
 } from "@dreamer/runtime-adapter";
 import { DEFAULT_NETWORK } from "../constants/index.ts";
 import { $tr } from "../i18n.ts";
-import { executeCommand, getNetworkName, getRunProject } from "../utils/cli-utils.ts";
+import {
+  executeCommand,
+  executeInline,
+  getNetworkName,
+  getRunProject,
+} from "../utils/cli-utils.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
 import { getAnvilTimestamp } from "../utils/time.ts";
@@ -406,8 +408,8 @@ export function scriptExportsRun(source: string): boolean {
 
 /**
  * 在项目配置下调用导出的 run(runtime)。
- * 加载器必须放在项目里再启动，这样 Deno 用项目的 deno.json，Bun / Node 用项目自己的依赖。
  * 不能在 foundry 包内部 import 用户脚本，否则 Deno 会按这个包的依赖表检查裸导入。
+ * 加载代码走 eval，不在项目里落盘。
  */
 async function runExportedScript(
   projectRoot: string,
@@ -417,7 +419,6 @@ async function runExportedScript(
   chain: string,
   scriptArgs: string[],
 ): Promise<boolean> {
-  const loaderPath = join(projectRoot, `.foundry-run-${Date.now()}.mjs`);
   const payload = {
     scriptPath,
     projectRoot,
@@ -428,9 +429,7 @@ async function runExportedScript(
     noRun: $tr("foundry.run.noRunFunction", { script: scriptPath }),
     configMissing: $tr("foundry.run.configNotFound"),
   };
-  writeTextFileSync(
-    loaderPath,
-    `import { pathToFileURL } from "node:url";
+  const source = `import { pathToFileURL } from "node:url";
 import { createRuntime, loadWeb3ConfigSync, logger } from "@dreamer/foundry";
 const payload = ${JSON.stringify(payload)};
 function stop(code) {
@@ -460,25 +459,15 @@ try {
   logger.error(payload.failedPrefix, error instanceof Error ? error.message : String(error));
   stop(1);
 }
-`,
+`;
+  const result = await executeInline(
+    source,
+    denoJsonPath ?? "",
+    projectRoot,
+    { WEB3_ENV: network, ...(chain ? { WEB3_CHAIN: chain } : {}) },
+    "inherit",
   );
-  try {
-    const result = await executeCommand(
-      loaderPath,
-      denoJsonPath ?? "",
-      projectRoot,
-      [],
-      { WEB3_ENV: network, ...(chain ? { WEB3_CHAIN: chain } : {}) },
-      "inherit",
-    );
-    return result.success;
-  } finally {
-    try {
-      removeSync(loaderPath);
-    } catch {
-      // 加载器已经不在
-    }
-  }
+  return result.success;
 }
 
 function assertScriptInsideProject(projectRoot: string, fullScriptPath: string): void {

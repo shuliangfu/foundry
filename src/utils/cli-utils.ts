@@ -353,24 +353,48 @@ export async function executeCommand(
     ];
   }
 
-  // 获取当前进程的所有环境变量，传递给子进程
-  // 这确保了 WEB3_ENV、RPC_URL 等网络配置能正确传递给部署脚本
-  // 额外的环境变量会覆盖 getEnvAll() 的值，确保命令行参数的优先级更高
+  return await spawnProject(runtime, cmdArgs, projectRoot, extraEnv, stdio);
+}
+
+/**
+ * 在项目配置下执行一段代码，不写临时文件。
+ * Deno 用 `deno eval --config`，Bun 用 `bun -e`，Node 用 `node --eval`。
+ */
+export async function executeInline(
+  source: string,
+  denoJsonPath: string,
+  projectRoot: string,
+  extraEnv?: Record<string, string>,
+  stdio: "piped" | "inherit" = "piped",
+): Promise<{ stdout: string; stderr: string; success: boolean }> {
+  const runtime = detectProjectRuntime(projectRoot, denoJsonPath);
+  const cmdArgs = runtime === "deno"
+    ? ["eval", "--config", denoJsonPath, source]
+    : runtime === "bun"
+    ? ["-e", source]
+    : ["--import", "tsx", "--input-type=module", "--eval", source];
+  return await spawnProject(runtime, cmdArgs, projectRoot, extraEnv, stdio);
+}
+
+async function spawnProject(
+  runtime: "deno" | "bun" | "node",
+  cmdArgs: string[],
+  projectRoot: string,
+  extraEnv: Record<string, string> | undefined,
+  stdio: "piped" | "inherit",
+): Promise<{ stdout: string; stderr: string; success: boolean }> {
   const envVars: Record<string, string> = {
     ...(getEnvAll() ?? {}),
     ...(extraEnv ?? {}),
   };
-
-  // 使用 @dreamer/runtime-adapter 的 createCommand，兼容 Deno 和 Bun
   const cmd = createCommand(runtime, {
     args: cmdArgs,
     stdout: stdio === "inherit" ? "inherit" : "piped",
     stderr: stdio === "inherit" ? "inherit" : "piped",
     ...(stdio === "inherit" ? { stdin: "inherit" as const } : {}),
     cwd: projectRoot,
-    env: envVars, // 传递环境变量给子进程
+    env: envVars,
   });
-
   const child = cmd.spawn();
   if (stdio === "inherit") {
     const status = await child.status;
