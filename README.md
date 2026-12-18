@@ -206,9 +206,9 @@ export async function run(runtime: Runtime): Promise<void> {
 `args` is both an array and an object. Flag names are whatever the script author wrote.
 `foundry run scripts/xxx.ts 100 200` reads `args[0]` and `args[1]`.
 `foundry run scripts/xxx.ts --fee 3 -t 0xAddress` reads `args.fee` and `args.t`. A short flag is not
-copied onto another name. `--dry-run` stays on the foundry command. Without it,
-`runtime.broadcast` is true and the script sends transactions. `--prepare` and `--revoke` do not
-consume the next argument. `-n` / `--network` / `--chain` stay on the foundry command.
+copied onto another name. `--dry-run` stays on the foundry command. Without it, `runtime.broadcast`
+is true and the script sends transactions. `--prepare` and `--revoke` do not consume the next
+argument. `-n` / `--network` / `--chain` stay on the foundry command.
 
 `runtime.cmd` exposes the `@dreamer/console` prompts and table: `prompt`, `input`, `confirm`,
 `select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
@@ -375,10 +375,10 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Changelog
 
-**v1.11.1** (2026-12-18)
+**v1.11.2** (2026-12-18)
 
-- **Fixed**: `foundry run` loads a script that exports `run(runtime)` with the current project's
-  config. `deno run --config` when `deno.json` is present, otherwise Bun or Node.
+- **Changed**: `foundry run --dry-run` only simulates. Omit `--dry-run` and the script sends
+  transactions.
 
 Full history: [docs/en-US/CHANGELOG.md](./docs/en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./docs/zh-CN/CHANGELOG.md)

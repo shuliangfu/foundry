@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-18
+
+### 变更
+
+- **`foundry run`**：`--dry-run` 与 `--network` 一样是 foundry 自己的选项。加上只模拟。不加则
+  `runtime.broadcast` 为真，脚本直接发送交易。
+
 ## [1.11.1] - 2026-12-18
 
 ### 修复

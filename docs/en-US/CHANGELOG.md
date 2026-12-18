@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-18
+
+### Changed
+
+- **`foundry run`**: `--dry-run` is a foundry flag, written like `--network`. With `--dry-run` the
+  script only simulates. Without it, `runtime.broadcast` is true and the script sends transactions.
+
 ## [1.11.1] - 2026-12-18
 
 ### Fixed

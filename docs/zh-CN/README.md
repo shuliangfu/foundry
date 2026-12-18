@@ -274,11 +274,11 @@ foundry run --dry-run -n testnet scripts/add-liquidity.ts
 foundry run -n testnet scripts/add-liquidity.ts
 ```
 
-| 选项        | 简写 | 必填   | 说明                                                     |
-| ----------- | ---- | ------ | -------------------------------------------------------- |
-| `<script>`  | -    | **是** | 脚本路径（相对于项目根目录或绝对路径）                   |
-| `--network` | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取，再没有则用 `local` |
-| `--chain`   | -    | 否     | 链名称。不指定时用 `config/web3.json` 的 `defaultChain`  |
+| 选项        | 简写 | 必填   | 说明                                                      |
+| ----------- | ---- | ------ | --------------------------------------------------------- |
+| `<script>`  | -    | **是** | 脚本路径（相对于项目根目录或绝对路径）                    |
+| `--network` | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取，再没有则用 `local`  |
+| `--chain`   | -    | 否     | 链名称。不指定时用 `config/web3.json` 的 `defaultChain`   |
 | `--dry-run` | -    | 否     | 只模拟，不上链。省略则 `runtime.broadcast` 为真，直接发送 |
 
 ```typescript
@@ -297,10 +297,9 @@ export async function run(runtime: Runtime): Promise<void> {
 
 `args` 同时是数组和对象，参数名不固定。`foundry run scripts/xxx.ts 100 200` 读
 `args[0]`、`args[1]`。`foundry run scripts/xxx.ts --fee 3 -t 0x地址` 读
-`args.fee`、`args.t`。写哪个名字就有哪个属性，不会把 `-t`
-抄到另一个名字上。`--dry-run` 由 foundry 自己处理。不加它时 `runtime.broadcast`
-为真，脚本会发送交易。`--prepare`、`--revoke` 不会把下一个参数吃掉。`-n` / `--network` /
-`--chain` 仍由 foundry 自己处理。
+`args.fee`、`args.t`。写哪个名字就有哪个属性，不会把 `-t` 抄到另一个名字上。`--dry-run` 由 foundry
+自己处理。不加它时 `runtime.broadcast` 为真，脚本会发送交易。`--prepare`、`--revoke`
+不会把下一个参数吃掉。`-n` / `--network` / `--chain` 仍由 foundry 自己处理。
 
 `runtime.cmd` 挂着 `@dreamer/console`
 的输入和表格：`prompt`、`input`、`confirm`、`select`、`multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、`table`。
@@ -1050,10 +1049,9 @@ await advanceTime(365); // 推进 1 年
 
 ## 变更日志
 
-**v1.11.1**（2026-12-18）
+**v1.11.2**（2026-12-18）
 
-- **修复**：`foundry run` 用当前项目的配置加载导出 `run(runtime)` 的脚本。有 `deno.json` 时执行
-  `deno run --config`，只有 `package.json` 时用 Bun 或 Node。
+- **变更**：`foundry run --dry-run` 只模拟。不加 `--dry-run` 时脚本直接发送交易。
 
 完整历史：[docs/en-US/CHANGELOG.md](../en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./CHANGELOG.md)
