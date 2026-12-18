@@ -1,0 +1,20 @@
+# i18n-ally 自定义框架：识别 $t() / $tr()（dweb、foundry 等包通用）
+# 文档: https://github.com/lokalise/i18n-ally/wiki/Custom-Framework
+# monopoly: true 表示仅启用此自定义框架，禁用 react/i18next/general 等内置框架
+monopoly: true
+
+languageIds:
+  - javascript
+  - typescript
+  - javascriptreact
+  - typescriptreact
+
+# 用 $t(?:r)? 同时匹配 $t 与 $tr；改用 {key} 占位符（由 i18n-ally 替换为 key 匹配模式）
+usageMatchRegex:
+  - "[^\\w\\d]\\$t(?:r)?\\(['\"`]({key})['\"`]"
+  - "[^\\w\\d]\\$t(?:r)?\\(['\"`]({key})['\"`]\\s*,"
+  - "[^\\w\\d]\\$t(?:r)?\\(['\"`]({key})['\"`]\\s*,.*?['\"`][a-z]{2}-[A-Z]{2}['\"`]\\s*\\)"
+
+refactorTemplates:
+  - '$t("$1")'
+  - '$tr("$1")'
