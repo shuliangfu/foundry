@@ -53,6 +53,7 @@ import { confirm as confirmPrompt } from "./common.ts";
 export interface RunCliOptions {
   network?: string;
   chain?: string;
+  "dry-run"?: boolean;
 }
 
 /** config/web3.json 里的一个账户。不要把 privateKey 打进日志。 */
@@ -176,7 +177,7 @@ export interface RuntimeConfig {
 const BOOLEAN_FLAGS = new Set(["broadcast", "prepare", "revoke"]);
 
 /** foundry run 自己消化的选项，其余都交给脚本。 */
-const RUN_LONG = new Set(["network", "chain", "help", "version"]);
+const RUN_LONG = new Set(["network", "chain", "help", "version", "dry-run"]);
 const RUN_SHORT_VALUE = new Set(["n"]);
 const RUN_SHORT_FLAG = new Set(["h", "v"]);
 
@@ -252,8 +253,15 @@ export function parseScriptArgs(argv: string[]): ScriptArgs {
   return args;
 }
 
+/** 不加 --dry-run 就带上 --broadcast，脚本会真正上链。 */
+export function applyRunMode(scriptArgs: string[], dryRun: boolean): string[] {
+  const rest = scriptArgs.filter((arg) => arg !== "--broadcast" && !arg.startsWith("--broadcast="));
+  if (!dryRun) rest.push("--broadcast");
+  return rest;
+}
+
 /**
- * `foundry run` 只留下 -n/--network 和 --chain。
+ * `foundry run` 留下 -n/--network、--chain 和 --dry-run。
  * 其余参数原样交给脚本，这样可以直接写 `--amount 200`，不必再加一层 `--`。
  */
 export function forwardRunScriptArgs(argv: string[]): string[] {
@@ -525,7 +533,7 @@ export async function runRunCli(args: string[], options: RunCliOptions): Promise
   logger.info($tr("foundry.run.runScript", { script: scriptPath }));
   logger.info($tr("foundry.verify.sectionStart"));
 
-  const scriptArgs = args.slice(1);
+  const scriptArgs = applyRunMode(args.slice(1), options["dry-run"] === true);
   const source = readTextFileSync(fullScriptPath);
 
   try {

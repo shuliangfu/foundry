@@ -18,6 +18,7 @@
       "rpcUrlOptionDesc": "RPC URL (optional; else from config)",
       "chainIdOptionDesc": "Chain ID (optional; else from config)",
       "runCommandDesc": "Run TypeScript script",
+      "dryRunOptionDesc": "Simulate only. Omit to send transactions",
       "networkMustBe": "Network must be local, testnet, or mainnet",
       "buildCommandDesc": "Compile Solidity contracts (run forge build)",
       "sizeOptionDesc": "Show contract sizes",

@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from "@dreamer/test";
 import {
+  applyRunMode,
   createRuntime,
   forwardRunScriptArgs,
   parseScriptArgs,
@@ -138,6 +139,32 @@ describe("forwardRunScriptArgs", () => {
       "-t",
       "0xabc",
     ]);
+    expect(forwardRunScriptArgs([
+      "run",
+      "--dry-run",
+      "-n",
+      "testnet",
+      "scripts/xxx.ts",
+    ])).toEqual([
+      "run",
+      "--dry-run",
+      "-n",
+      "testnet",
+      "--",
+      "scripts/xxx.ts",
+    ]);
+  });
+});
+
+describe("applyRunMode", () => {
+  it("不加 --dry-run 就上链，加上就去掉 broadcast", () => {
+    expect(applyRunMode(["--fee", "3"], false)).toEqual(["--fee", "3", "--broadcast"]);
+    expect(applyRunMode(["--broadcast", "--fee", "3"], false)).toEqual([
+      "--fee",
+      "3",
+      "--broadcast",
+    ]);
+    expect(applyRunMode(["--fee", "3", "--broadcast"], true)).toEqual(["--fee", "3"]);
   });
 });
 

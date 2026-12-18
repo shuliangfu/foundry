@@ -270,7 +270,8 @@ foundry verify --network testnet -c <合约名> --rpc-url https://... --chain-id
 foundry run scripts/init-contract.ts -n local
 foundry run scripts/xxx.ts 100 200
 foundry run scripts/xxx.ts --fee 3 -t 0x地址
-foundry run scripts/add-liquidity.ts -n testnet --chain bsc --broadcast
+foundry run --dry-run -n testnet scripts/add-liquidity.ts
+foundry run -n testnet scripts/add-liquidity.ts
 ```
 
 | 选项        | 简写 | 必填   | 说明                                                     |
@@ -278,6 +279,7 @@ foundry run scripts/add-liquidity.ts -n testnet --chain bsc --broadcast
 | `<script>`  | -    | **是** | 脚本路径（相对于项目根目录或绝对路径）                   |
 | `--network` | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取，再没有则用 `local` |
 | `--chain`   | -    | 否     | 链名称。不指定时用 `config/web3.json` 的 `defaultChain`  |
+| `--dry-run` | -    | 否     | 只模拟，不上链。省略则 `runtime.broadcast` 为真，直接发送 |
 
 ```typescript
 import type { Runtime } from "@dreamer/foundry";
@@ -296,8 +298,9 @@ export async function run(runtime: Runtime): Promise<void> {
 `args` 同时是数组和对象，参数名不固定。`foundry run scripts/xxx.ts 100 200` 读
 `args[0]`、`args[1]`。`foundry run scripts/xxx.ts --fee 3 -t 0x地址` 读
 `args.fee`、`args.t`。写哪个名字就有哪个属性，不会把 `-t`
-抄到另一个名字上。`--broadcast`、`--prepare`、`--revoke` 是 foundry
-的模式开关，不会把下一个参数吃掉。`-n` / `--network` / `--chain` 仍由 foundry 自己处理。
+抄到另一个名字上。`--dry-run` 由 foundry 自己处理。不加它时 `runtime.broadcast`
+为真，脚本会发送交易。`--prepare`、`--revoke` 不会把下一个参数吃掉。`-n` / `--network` /
+`--chain` 仍由 foundry 自己处理。
 
 `runtime.cmd` 挂着 `@dreamer/console`
 的输入和表格：`prompt`、`input`、`confirm`、`select`、`multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、`table`。

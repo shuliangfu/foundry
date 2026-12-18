@@ -297,6 +297,11 @@ cli
     type: "string",
     required: false,
   })
+  .option({
+    name: "dry-run",
+    description: $tr("foundry.cli.dryRunOptionDesc"),
+    type: "boolean",
+  })
   .action(async (args, options) => {
     await runRunCli(args, options as RunCliOptions);
   });

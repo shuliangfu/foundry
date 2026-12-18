@@ -185,7 +185,8 @@ environment inside the script.
 foundry run scripts/init-contract.ts -n local
 foundry run scripts/xxx.ts 100 200
 foundry run scripts/xxx.ts --fee 3 -t 0xAddress
-foundry run scripts/add-liquidity.ts -n testnet --chain bsc --broadcast
+foundry run --dry-run -n testnet scripts/add-liquidity.ts
+foundry run -n testnet scripts/add-liquidity.ts
 ```
 
 ```typescript
@@ -205,8 +206,9 @@ export async function run(runtime: Runtime): Promise<void> {
 `args` is both an array and an object. Flag names are whatever the script author wrote.
 `foundry run scripts/xxx.ts 100 200` reads `args[0]` and `args[1]`.
 `foundry run scripts/xxx.ts --fee 3 -t 0xAddress` reads `args.fee` and `args.t`. A short flag is not
-copied onto another name. `--broadcast`, `--prepare`, and `--revoke` are foundry mode switches and
-do not consume the next argument. `-n` / `--network` / `--chain` stay on the foundry command.
+copied onto another name. `--dry-run` stays on the foundry command. Without it,
+`runtime.broadcast` is true and the script sends transactions. `--prepare` and `--revoke` do not
+consume the next argument. `-n` / `--network` / `--chain` stay on the foundry command.
 
 `runtime.cmd` exposes the `@dreamer/console` prompts and table: `prompt`, `input`, `confirm`,
 `select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
