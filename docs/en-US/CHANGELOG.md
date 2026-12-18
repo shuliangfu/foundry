@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`foundry run`**: a script may export `run(runtime)`. The runtime loads the selected network from
+  `config/web3.json` (RPC, chain id, accounts). `web3(name)` and `loadContract(name)` are the same
+  method. `args` is both the positional array and a named object. Names come from the script, for
+  example `args[0]`, `args.fee`, `args.t`. `runtime.cmd` exposes `prompt`, `input`, `confirm`,
+  `select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
+  `interactiveMenuSearch`, and `table`. Scripts that do not export `run` still execute in a child
+  process.
+
 ## [1.10.2] - 2026-12-09
 
 ### Fixed

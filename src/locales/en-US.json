@@ -180,7 +180,11 @@
       "runScript": "🚀 Running script: {script}",
       "scriptDone": "✅ Script completed!",
       "scriptFailed": "❌ Script execution failed",
-      "scriptFailedMsg": "❌ Script execution failed:"
+      "scriptFailedMsg": "❌ Script execution failed:",
+      "configNotFound": "❌ config/web3.json has no account for the selected network",
+      "noRunFunction": "❌ Script does not export run(runtime): {script}",
+      "signerLabel": "🔑 Signer: {address}",
+      "chainLabel": "⛓  Chain: {chain}  chainId: {chainId}"
     },
     "test": {
       "projectRootNotFound": "❌ Project root not found (directory with deno.json or package.json)",

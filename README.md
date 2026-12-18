@@ -176,11 +176,47 @@ foundry verify --network testnet -c <Name> --address 0x... --api-key YOUR_API_KE
 
 #### `foundry run`
 
-Run a TypeScript script with network env set.
+Run a script that exports `run(runtime)`. The runtime carries the network selected by `-n`: RPC,
+chain id, accounts, and `web3(name)` loaded from `config/web3.json`. Do not read those from the
+environment inside the script.
 
 ```bash
-foundry run scripts/test.ts --network local
+foundry run scripts/init-contract.ts -n local
+foundry run scripts/xxx.ts 100 200
+foundry run scripts/xxx.ts --fee 3 -t 0xAddress
+foundry run scripts/add-liquidity.ts -n testnet --chain bsc --broadcast
 ```
+
+```typescript
+import type { Runtime } from "@dreamer/foundry";
+
+export async function run(runtime: Runtime): Promise<void> {
+  const gold = runtime.web3("Gold"); // same method as runtime.loadContract("Gold")
+  const fee = runtime.args.fee ?? runtime.args[0];
+  const token = runtime.args.t;
+  runtime.cmd.table([{ token: token ?? runtime.address, fee: fee ?? "" }]);
+  if (runtime.broadcast) {
+    await gold.call("setMinter", [runtime.web3("Vault").address]);
+  }
+}
+```
+
+`args` is both an array and an object. Flag names are whatever the script author wrote.
+`foundry run scripts/xxx.ts 100 200` reads `args[0]` and `args[1]`.
+`foundry run scripts/xxx.ts --fee 3 -t 0xAddress` reads `args.fee` and `args.t`. A short flag is not
+copied onto another name. `--broadcast`, `--prepare`, and `--revoke` are foundry mode switches and
+do not consume the next argument. `-n` / `--network` / `--chain` stay on the foundry command.
+
+`runtime.cmd` exposes the `@dreamer/console` prompts and table: `prompt`, `input`, `confirm`,
+`select`, `multiSelect`, `pause`, `interactiveMenu`, `interactiveMultiMenu`,
+`interactiveMenuSearch`, and `table`.
+
+Other members: `network`, `chain`, `chainId`, `rpcUrl`, `wssUrl`, `address`, `accounts`, `args`,
+`web3(name)`, `loadContract(name)`, `cmd`, `signer()`, `signers()`, `broadcast`, `prepare`,
+`hasFlag`, `positionals`, `option`, `toWei`, `now`, `parseAddress`, `confirm`, `logger`.
+`runtime.web3()` and `runtime.loadContract()` are the same method. `runtime.signer()` includes the
+private key. Do not log it. Scripts that do not export `run` still run in a child process with
+`WEB3_ENV` set.
 
 #### `foundry test`
 

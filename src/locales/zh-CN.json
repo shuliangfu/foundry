@@ -180,7 +180,11 @@
       "runScript": "🚀 执行脚本: {script}",
       "scriptDone": "✅ 脚本执行完成！",
       "scriptFailed": "❌ 脚本执行失败",
-      "scriptFailedMsg": "❌ 脚本执行失败:"
+      "scriptFailedMsg": "❌ 脚本执行失败:",
+      "configNotFound": "❌ 找不到当前网络的 config/web3.json 配置，或该网络没有账户",
+      "noRunFunction": "❌ 脚本没有导出 run(runtime): {script}",
+      "signerLabel": "🔑 签名账户: {address}",
+      "chainLabel": "⛓  链: {chain}  chainId: {chainId}"
     },
     "test": {
       "projectRootNotFound": "❌ 未找到项目根目录（包含 deno.json 或 package.json 的目录）",

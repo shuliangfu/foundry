@@ -7,14 +7,23 @@
 
 ## [Unreleased]
 
+### 新增
+
+- **`foundry run`**：脚本可以导出 `run(runtime)`。`runtime` 从 `config/web3.json` 提供当前网络的
+  RPC、chainId、账户。`web3(name)` 与 `loadContract(name)` 是同一个方法。`args`
+  同时是位置参数数组和命名参数对象，名字由脚本自己定，例如
+  `args[0]`、`args.fee`、`args.t`。`runtime.cmd` 提供
+  `prompt`、`input`、`confirm`、`select`、`multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、`table`。没有导出
+  `run` 的旧脚本仍在子进程里执行。
+
 ## [1.10.2] - 2026-12-09
 
 ### 修复
 
 - **`foundry upgrade` / 全局安装**：Deno 下的 `deno install --global` 命令带上
   `--minimum-dependency-age=0`，避免 Deno 2.9 默认的 24
-  小时依赖年龄检查拦住刚发布的版本。安装成功后改写 `~/.deno/bin` 的 foundry
-  wrapper，保留 `--config` 并补上同一个参数，保证启动时也能解析刚发布的版本。
+  小时依赖年龄检查拦住刚发布的版本。安装成功后改写 `~/.deno/bin` 的 foundry wrapper，保留 `--config`
+  并补上同一个参数，保证启动时也能解析刚发布的版本。
 
 ### 变更
 

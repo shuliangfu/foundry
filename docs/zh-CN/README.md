@@ -262,33 +262,49 @@ foundry verify --network testnet -c <合约名> --rpc-url https://... --chain-id
 
 #### `foundry run` — 执行脚本
 
-执行 TypeScript 脚本，自动传递网络环境变量。适用于执行测试脚本、交互脚本等。
+脚本导出 `run(runtime)` 时，foundry 在本进程里调用它。`runtime` 的网络、RPC、账户和合约都来自
+`config/web3.json` 里 `-n` 选中的那一档，脚本不要再读环境变量。
 
 ```bash
-# 执行脚本
-foundry run scripts/test.ts
-
-# 指定网络执行（自动设置 WEB3_ENV 环境变量）
-foundry run scripts/test.ts --network local
-foundry run scripts/test.ts -n testnet
-
-# 传递额外参数给脚本
-foundry run scripts/test.ts -n local arg1 arg2
+foundry run scripts/init-contract.ts -n local
+foundry run scripts/xxx.ts 100 200
+foundry run scripts/xxx.ts --fee 3 -t 0x地址
+foundry run scripts/add-liquidity.ts -n testnet --chain bsc --broadcast
 ```
 
-| 选项        | 简写 | 必填   | 说明                                   |
-| ----------- | ---- | ------ | -------------------------------------- |
-| `<script>`  | -    | **是** | 脚本路径（相对于项目根目录或绝对路径） |
-| `--network` | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取   |
-
-脚本中可以通过 `getEnv("WEB3_ENV")` 获取网络名称：
+| 选项        | 简写 | 必填   | 说明                                                     |
+| ----------- | ---- | ------ | -------------------------------------------------------- |
+| `<script>`  | -    | **是** | 脚本路径（相对于项目根目录或绝对路径）                   |
+| `--network` | `-n` | 否     | 网络名称。不指定时从 `WEB3_ENV` 读取，再没有则用 `local` |
+| `--chain`   | -    | 否     | 链名称。不指定时用 `config/web3.json` 的 `defaultChain`  |
 
 ```typescript
-import { getEnv } from "@dreamer/runtime-adapter";
+import type { Runtime } from "@dreamer/foundry";
 
-const network = getEnv("WEB3_ENV"); // 获取 CLI 传入的网络名称
-console.log(`当前网络: ${network}`);
+export async function run(runtime: Runtime): Promise<void> {
+  const gold = runtime.web3("Gold"); // 与 runtime.loadContract("Gold") 相同
+  const fee = runtime.args.fee ?? runtime.args[0];
+  const token = runtime.args.t;
+  runtime.logger.info(`${runtime.network} ${token ?? runtime.address} ${fee ?? ""}`);
+  runtime.cmd.table([{ network: runtime.network, address: gold.address }]);
+  if (!runtime.broadcast) return;
+  await gold.call("setMinter", [runtime.web3("Vault").address]);
+}
 ```
+
+`args` 同时是数组和对象，参数名不固定。`foundry run scripts/xxx.ts 100 200` 读
+`args[0]`、`args[1]`。`foundry run scripts/xxx.ts --fee 3 -t 0x地址` 读
+`args.fee`、`args.t`。写哪个名字就有哪个属性，不会把 `-t`
+抄到另一个名字上。`--broadcast`、`--prepare`、`--revoke` 是 foundry
+的模式开关，不会把下一个参数吃掉。`-n` / `--network` / `--chain` 仍由 foundry 自己处理。
+
+`runtime.cmd` 挂着 `@dreamer/console`
+的输入和表格：`prompt`、`input`、`confirm`、`select`、`multiSelect`、`pause`、`interactiveMenu`、`interactiveMultiMenu`、`interactiveMenuSearch`、`table`。
+
+常用成员：`network`、`chain`、`chainId`、`rpcUrl`、`wssUrl`、`address`、`accounts`、`args`、`web3(name)`、`loadContract(name)`、`cmd`、`signer()`、`signers()`、`broadcast`、`prepare`、`hasFlag`、`positionals`、`option`、`toWei`、`now`、`parseAddress`、`confirm`、`logger`。`web3()`
+与 `loadContract()` 是同一个方法。`signer()` 带私钥，不要写进日志。
+
+没有导出 `run` 的旧脚本仍按原来的方式在子进程里执行，并带上 `WEB3_ENV`。
 
 ---
 

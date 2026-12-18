@@ -12,13 +12,13 @@
  */
 
 import { Command } from "@dreamer/console";
-import { exit, getEnv, setEnv } from "@dreamer/runtime-adapter";
+import { args as processArgs, exit, getEnv, setEnv } from "@dreamer/runtime-adapter";
 import { DEFAULT_NETWORK } from "./constants/index.ts";
 import { $tr } from "./i18n.ts";
 import { runBuildCli } from "./cmd/build.ts";
 import type { BuildCliOptions } from "./cmd/build.ts";
 import { init } from "./cmd/init.ts";
-import { type RunCliOptions, runRunCli } from "./cmd/run.ts";
+import { forwardRunScriptArgs, type RunCliOptions, runRunCli } from "./cmd/run.ts";
 import { runTestCli, type TestCliOptions } from "./cmd/test.ts";
 import { getVersion, runUpgradeCli, type UpgradeCliOptions } from "./cmd/upgrade.ts";
 import { runUninstallCli } from "./cmd/uninstall.ts";
@@ -417,5 +417,5 @@ if (import.meta.main) {
   } catch {
     // 版本号可选
   }
-  await cli.execute();
+  await cli.execute(forwardRunScriptArgs(processArgs()));
 }

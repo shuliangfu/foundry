@@ -11,11 +11,11 @@
 
 ### Summary
 
-| Runtime        | Passed | Failed | Skipped | Notes                              |
-| -------------- | ------ | ------ | ------- | ---------------------------------- |
-| **Deno 2.9**   | 253    | 0      | 11      | Anvil tests skip via `CI=true`     |
-| **Bun 1.3**    | 225    | 0      | 11      | Anvil tests skip via `CI=true`     |
-| **Node.js 22** | 225    | 0      | 11      | `tsx --test`, Anvil tests skip     |
+| Runtime        | Passed | Failed | Skipped | Notes                          |
+| -------------- | ------ | ------ | ------- | ------------------------------ |
+| **Deno 2.9**   | 253    | 0      | 11      | Anvil tests skip via `CI=true` |
+| **Bun 1.3**    | 225    | 0      | 11      | Anvil tests skip via `CI=true` |
+| **Node.js 22** | 225    | 0      | 11      | `tsx --test`, Anvil tests skip |
 
 - **Pass rate**: 100% (0 failures across all runtimes) ✅
 - **Execution time**: ~3s (Deno) / ~0.5s (Bun) / ~0.8s (Node)
@@ -24,7 +24,8 @@
 
 > **Note**: Deno/Bun/Node count test cases slightly differently (subtest grouping), but all three
 > runtimes pass with 0 failures. The 11 skipped tests are Anvil integration tests identical across
-> runtimes.
+> runtimes. The totals above are the 2026-07-23 full run. `tests/run-runtime.test.ts` was run alone
+> on 2026-12-18: `deno test -A tests/run-runtime.test.ts`, 13 passed, 0 failed.
 
 ### Test Files Summary
 
@@ -41,6 +42,7 @@
 | `errors.test.ts`       | 14    | ✅ All pass  | Error types                              |
 | `init.test.ts`         | 19    | ✅ All pass  | Project init                             |
 | `jsr.test.ts`          | 9     | ✅ All pass  | JSR helpers                              |
+| `run-runtime.test.ts`  | 13    | ✅ All pass  | `foundry run` runtime (re-run alone)     |
 | `setup.test.ts`        | 13    | ⏭️ 2 skipped | Foundry setup (new)                      |
 | `time.test.ts`         | 17    | ✅ All pass  | Anvil time utilities (new)               |
 | `utils.test.ts`        | 6     | ⏭️ 1 skipped | General utilities                        |
@@ -225,21 +227,42 @@
 
 **Result**: 33 tests passed
 
+### 18. foundry run runtime (run-runtime.test.ts) – 13 tests
+
+Run alone on 2026-12-18 with `deno test -A tests/run-runtime.test.ts`: 13 passed, 0 failed. Not
+included in the full-suite totals above.
+
+**Scenarios**:
+
+- ✅ Detect `export function run`, ignore the same text inside comments
+- ✅ Positionals are array entries; any `--name` or `-x` is a property; a short name is not copied
+  elsewhere
+- ✅ `--broadcast`, `--prepare`, and `--revoke` do not consume the next argument
+- ✅ `foundry run` keeps `-n` / `--network` / `--chain` / `--help` and forwards the rest
+- ✅ `web3` and `loadContract` are the same method
+- ✅ `cmd` exposes only `prompt`, `input`, `confirm`, `select`, `multiSelect`, `pause`,
+  `interactiveMenu`, `interactiveMultiMenu`, `interactiveMenuSearch`, `table`
+- ✅ `option` returns strings only; invalid and zero addresses are rejected
+- ✅ `JSON.stringify(runtime)` does not contain the private key
+
+**Result**: 13 tests passed
+
 ## Coverage Overview
 
 ### API coverage
 
-| API / area                                      | Coverage               |
-| ----------------------------------------------- | ---------------------- |
-| init, deploy, verify                            | ✅ Covered             |
-| createDeployer, loadContract                    | ✅ Covered             |
-| loadEnv, validateEnv                            | ✅ Covered             |
-| ConfigManager                                   | ✅ Covered             |
-| Web3 / createWeb3                               | ✅ Covered             |
-| CLI helpers & commands                          | ✅ Covered             |
-| Cache, JSR, errors                              | ✅ Covered             |
-| Time (Anvil)                                    | ✅ Covered             |
-| Setup (ensureFoundryInstalled, findFoundryPath) | ✅ Covered (2 skipped) |
+| API / area                                       | Coverage               |
+| ------------------------------------------------ | ---------------------- |
+| init, deploy, verify                             | ✅ Covered             |
+| createDeployer, loadContract                     | ✅ Covered             |
+| createRuntime, parseScriptArgs, scriptExportsRun | ✅ 13 tests            |
+| loadEnv, validateEnv                             | ✅ Covered             |
+| ConfigManager                                    | ✅ Covered             |
+| Web3 / createWeb3                                | ✅ Covered             |
+| CLI helpers & commands                           | ✅ Covered             |
+| Cache, JSR, errors                               | ✅ Covered             |
+| Time (Anvil)                                     | ✅ Covered             |
+| Setup (ensureFoundryInstalled, findFoundryPath)  | ✅ Covered (2 skipped) |
 
 ### Edge cases
 
