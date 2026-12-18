@@ -1049,9 +1049,10 @@ await advanceTime(365); // 推进 1 年
 
 ## 变更日志
 
-**v1.11.2**（2026-12-18）
+**v1.11.3**（2026-12-18）
 
-- **变更**：`foundry run --dry-run` 只模拟。不加 `--dry-run` 时脚本直接发送交易。
+- **变更**：`foundry run` 用 `deno eval`、`bun -e` 或 `node --eval` 加载导出脚本，不再写入
+  `.foundry-run-*.mjs`。`@dreamer/web3` 为 `^1.3.1`。
 
 完整历史：[docs/en-US/CHANGELOG.md](../en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./CHANGELOG.md)

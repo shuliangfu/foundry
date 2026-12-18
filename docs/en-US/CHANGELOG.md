@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.3] - 2026-12-18
+
+### Changed
+
+- **`foundry run`**: a script that exports `run(runtime)` is loaded with `deno eval --config`,
+  `bun -e`, or `node --eval`. Foundry no longer writes a `.foundry-run-*.mjs` file in the project.
+- **Dependencies**: `@dreamer/web3` is `^1.3.1`.
+
 ## [1.11.2] - 2026-12-18
 
 ### Changed

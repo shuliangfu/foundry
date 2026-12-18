@@ -7,6 +7,14 @@
 
 ## [Unreleased]
 
+## [1.11.3] - 2026-12-18
+
+### 变更
+
+- **`foundry run`**：导出 `run(runtime)` 的脚本改为 `deno eval --config`、`bun -e` 或 `node --eval`
+  加载。不再在项目目录写入 `.foundry-run-*.mjs`。
+- **依赖**：`@dreamer/web3` 升到 `^1.3.1`。
+
 ## [1.11.2] - 2026-12-18
 
 ### 变更

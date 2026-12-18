@@ -375,10 +375,10 @@ See [docs/zh-CN/README.md](./docs/zh-CN/README.md) for full chain table and conf
 
 ## Changelog
 
-**v1.11.2** (2026-12-18)
+**v1.11.3** (2026-12-18)
 
-- **Changed**: `foundry run --dry-run` only simulates. Omit `--dry-run` and the script sends
-  transactions.
+- **Changed**: `foundry run` loads an exported script with `deno eval`, `bun -e`, or `node --eval`.
+  It no longer writes a `.foundry-run-*.mjs` file. `@dreamer/web3` is `^1.3.1`.
 
 Full history: [docs/en-US/CHANGELOG.md](./docs/en-US/CHANGELOG.md) |
 [docs/zh-CN/CHANGELOG.md](./docs/zh-CN/CHANGELOG.md)
