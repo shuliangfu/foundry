@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### 修复
+
+- **`foundry run`**：导出 `run(runtime)` 的脚本改为用当前项目的配置加载。有 `deno.json` 时执行
+  `deno run --config`，只有 `package.json` 时用 Bun 或 Node。
+
 ## [1.11.0] - 2026-12-18
 
 ### 新增

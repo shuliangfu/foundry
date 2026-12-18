@@ -49,6 +49,18 @@ export function getProjectConfig(): { projectRoot: string; denoJsonPath: string 
 }
 
 /**
+ * run 用的项目根。有 deno.json 就用它；只有 package.json 时也返回，交给 Bun 或 Node。
+ */
+export function getRunProject(): { projectRoot: string; denoJsonPath?: string } | null {
+  const projectRoot = findProjectRoot(cwd());
+  if (!projectRoot) return null;
+  const denoJsonPath = join(projectRoot, "deno.json");
+  if (existsSync(denoJsonPath)) return { projectRoot, denoJsonPath };
+  if (existsSync(join(projectRoot, "package.json"))) return { projectRoot };
+  return null;
+}
+
+/**
  * 查找项目根目录（包含 deno.json 或 package.json 的目录）
  * @param startDir - 起始目录，默认为当前工作目录
  * @returns 项目根目录，如果未找到则返回 null
@@ -297,6 +309,7 @@ function detectProjectRuntime(
  * @param projectRoot - 项目根目录
  * @param args - 命令行参数
  * @param extraEnv - 额外的环境变量（会覆盖 getEnvAll() 的值）
+ * @param stdio - `inherit` 时把终端交给子进程（脚本里的输入需要它）
  * @returns 执行结果，包含 stdout 和 stderr
  */
 export async function executeCommand(
@@ -305,6 +318,7 @@ export async function executeCommand(
   projectRoot: string,
   args: string[],
   extraEnv?: Record<string, string>,
+  stdio: "piped" | "inherit" = "piped",
 ): Promise<{ stdout: string; stderr: string; success: boolean }> {
   // 根据项目类型检测应该使用的运行时
   const runtime = detectProjectRuntime(projectRoot, denoJsonPath);
@@ -350,19 +364,24 @@ export async function executeCommand(
   // 使用 @dreamer/runtime-adapter 的 createCommand，兼容 Deno 和 Bun
   const cmd = createCommand(runtime, {
     args: cmdArgs,
-    stdout: "piped",
-    stderr: "piped",
+    stdout: stdio === "inherit" ? "inherit" : "piped",
+    stderr: stdio === "inherit" ? "inherit" : "piped",
+    ...(stdio === "inherit" ? { stdin: "inherit" as const } : {}),
     cwd: projectRoot,
     env: envVars, // 传递环境变量给子进程
   });
 
-  // 使用 spawn 来实时读取输出
   const child = cmd.spawn();
+  if (stdio === "inherit") {
+    const status = await child.status;
+    return {
+      stdout: "",
+      stderr: "",
+      success: status.success ?? (status.code === 0 || status.code === null),
+    };
+  }
 
-  // 使用通用流式输出函数
-  const result = await executeCommandWithStream(child);
-
-  return result;
+  return await executeCommandWithStream(child);
 }
 
 /**

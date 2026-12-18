@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`foundry run`**: a script that exports `run(runtime)` now loads through the current project's
+  config. `deno run --config` when `deno.json` is present, otherwise Bun or Node.
+
 ## [1.11.0] - 2026-12-18
 
 ### Added

@@ -176,8 +176,9 @@ foundry verify --network testnet -c <Name> --address 0x... --api-key YOUR_API_KE
 
 #### `foundry run`
 
-Run a script that exports `run(runtime)`. The runtime carries the network selected by `-n`: RPC,
-chain id, accounts, and `web3(name)` loaded from `config/web3.json`. Do not read those from the
+Run a script that exports `run(runtime)` with the current project's config: `deno run --config` when
+`deno.json` is present, otherwise Bun or Node. The runtime carries the network selected by `-n`:
+RPC, chain id, accounts, and `web3(name)` loaded from `config/web3.json`. Do not read those from the
 environment inside the script.
 
 ```bash

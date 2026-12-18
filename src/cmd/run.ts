@@ -1,8 +1,9 @@
 /**
  * run 命令：执行用户脚本。
  *
- * 脚本导出 `run(runtime)` 时，在本进程里调用，并把当前网络的
- * config/web3.json 装进 runtime。没有这个导出的旧脚本仍交给子进程执行。
+ * 脚本导出 `run(runtime)` 时，用当前项目的配置启动子进程再调用它：
+ * 有 deno.json 就 `deno run --config`，否则用 Bun 或 Node。
+ * 没有这个导出的旧脚本仍按原来的子进程方式执行。
  */
 
 import {
@@ -23,13 +24,16 @@ import {
   exit,
   getEnv,
   isAbsolute,
+  join,
   readTextFileSync,
+  removeSync,
   resolve,
   setEnv,
+  writeTextFileSync,
 } from "@dreamer/runtime-adapter";
 import { DEFAULT_NETWORK } from "../constants/index.ts";
 import { $tr } from "../i18n.ts";
-import { executeCommand, getNetworkName, getProjectConfig } from "../utils/cli-utils.ts";
+import { executeCommand, getNetworkName, getRunProject } from "../utils/cli-utils.ts";
 import { loadEnv } from "../utils/env.ts";
 import { logger } from "../utils/logger.ts";
 import { getAnvilTimestamp } from "../utils/time.ts";
@@ -392,14 +396,81 @@ export function scriptExportsRun(source: string): boolean {
     /export\s*\{[^}]*\brun\b[^}]*\}/.test(stripped);
 }
 
-/** 导入脚本并调用导出的 run(runtime)。 */
-export async function loadAndRunScript(scriptPath: string, runtime: Runtime): Promise<void> {
-  const scriptUrl = new URL(`file://${scriptPath}`).href;
-  const scriptModule = await import(scriptUrl);
-  if (typeof scriptModule.run !== "function") {
-    throw new Error($tr("foundry.run.noRunFunction", { script: scriptPath }));
+/**
+ * 在项目配置下调用导出的 run(runtime)。
+ * 加载器必须放在项目里再启动，这样 Deno 用项目的 deno.json，Bun / Node 用项目自己的依赖。
+ * 不能在 foundry 包内部 import 用户脚本，否则 Deno 会按这个包的依赖表检查裸导入。
+ */
+async function runExportedScript(
+  projectRoot: string,
+  denoJsonPath: string | undefined,
+  scriptPath: string,
+  network: string,
+  chain: string,
+  scriptArgs: string[],
+): Promise<boolean> {
+  const loaderPath = join(projectRoot, `.foundry-run-${Date.now()}.mjs`);
+  const payload = {
+    scriptPath,
+    projectRoot,
+    network,
+    chain,
+    args: scriptArgs,
+    failedPrefix: $tr("foundry.run.scriptFailedMsg"),
+    noRun: $tr("foundry.run.noRunFunction", { script: scriptPath }),
+    configMissing: $tr("foundry.run.configNotFound"),
+  };
+  writeTextFileSync(
+    loaderPath,
+    `import { pathToFileURL } from "node:url";
+import { createRuntime, loadWeb3ConfigSync, logger } from "@dreamer/foundry";
+const payload = ${JSON.stringify(payload)};
+function stop(code) {
+  const g = globalThis;
+  if (g.Deno && typeof g.Deno.exit === "function") g.Deno.exit(code);
+  if (g.process && typeof g.process.exit === "function") g.process.exit(code);
+  throw new Error(String(code));
+}
+try {
+  const loaded = loadWeb3ConfigSync(payload.projectRoot, {
+    network: payload.network,
+    chain: payload.chain || undefined,
+  });
+  if (!loaded?.accounts?.length || !loaded.rpcUrl) throw new Error(payload.configMissing);
+  const runtime = createRuntime({
+    network: payload.network,
+    chain: payload.chain || loaded.chain || "",
+    chainId: loaded.chainId,
+    rpcUrl: loaded.rpcUrl,
+    wssUrl: loaded.wssUrl,
+    accounts: loaded.accounts,
+  }, payload.args);
+  const script = await import(pathToFileURL(payload.scriptPath).href);
+  if (typeof script.run !== "function") throw new Error(payload.noRun);
+  await script.run(runtime);
+} catch (error) {
+  logger.error(payload.failedPrefix, error instanceof Error ? error.message : String(error));
+  stop(1);
+}
+`,
+  );
+  try {
+    const result = await executeCommand(
+      loaderPath,
+      denoJsonPath ?? "",
+      projectRoot,
+      [],
+      { WEB3_ENV: network, ...(chain ? { WEB3_CHAIN: chain } : {}) },
+      "inherit",
+    );
+    return result.success;
+  } finally {
+    try {
+      removeSync(loaderPath);
+    } catch {
+      // 加载器已经不在
+    }
   }
-  await scriptModule.run(runtime);
 }
 
 function assertScriptInsideProject(projectRoot: string, fullScriptPath: string): void {
@@ -430,7 +501,7 @@ export async function runRunCli(args: string[], options: RunCliOptions): Promise
     exit(1);
   }
 
-  const projectConfig = getProjectConfig();
+  const projectConfig = getRunProject();
   if (!projectConfig) {
     logger.error($tr("foundry.run.projectRootNotFound"));
     exit(1);
@@ -482,13 +553,21 @@ export async function runRunCli(args: string[], options: RunCliOptions): Promise
           chainId: String(runtime.chainId),
         }));
       }
-      await loadAndRunScript(fullScriptPath, runtime);
+      const ok = await runExportedScript(
+        projectRoot,
+        denoJsonPath,
+        fullScriptPath,
+        finalNetwork,
+        chain ?? "",
+        scriptArgs,
+      );
+      if (!ok) exit(1);
     } else {
       const extraEnv: Record<string, string> = { WEB3_ENV: finalNetwork };
       if (chain) extraEnv.WEB3_CHAIN = chain;
       const result = await executeCommand(
         fullScriptPath,
-        denoJsonPath,
+        denoJsonPath ?? "",
         projectRoot,
         scriptArgs,
         extraEnv,

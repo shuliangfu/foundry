@@ -262,7 +262,8 @@ foundry verify --network testnet -c <合约名> --rpc-url https://... --chain-id
 
 #### `foundry run` — 执行脚本
 
-脚本导出 `run(runtime)` 时，foundry 在本进程里调用它。`runtime` 的网络、RPC、账户和合约都来自
+脚本导出 `run(runtime)` 时，foundry 用当前项目的配置启动它：有 `deno.json` 就
+`deno run --config`，只有 `package.json` 时用 Bun 或 Node。`runtime` 的网络、RPC、账户和合约都来自
 `config/web3.json` 里 `-n` 选中的那一档，脚本不要再读环境变量。
 
 ```bash
